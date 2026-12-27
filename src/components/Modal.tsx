@@ -7,9 +7,17 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   headerActions?: ReactNode;
+  fullScreen?: boolean;
 }
 
-export default function Modal({ title, subtitle, onClose, children, headerActions }: ModalProps) {
+export default function Modal({
+  title,
+  subtitle,
+  onClose,
+  children,
+  headerActions,
+  fullScreen = false,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -25,7 +33,7 @@ export default function Modal({ title, subtitle, onClose, children, headerAction
     };
   }, []);
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+  const handleBackdrop = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (e.target === dialogRef.current) {
       dialogRef.current.close();
     }
@@ -35,30 +43,36 @@ export default function Modal({ title, subtitle, onClose, children, headerAction
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      onClick={handleBackdropClick}
+      onClick={handleBackdrop}
       aria-labelledby={titleId}
-      className="portfolio-modal"
+      className={`series-modal ${fullScreen ? 'fullscreen' : ''}`}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 bg-bg/80 px-5 py-4 backdrop-blur sm:px-6">
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-bg/90 px-5 py-4 backdrop-blur sm:px-7">
         <div className="min-w-0">
-          <h2 id={titleId} className="text-xl sm:text-2xl font-bold text-ink leading-snug">
+          {subtitle && (
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-accent mb-1">
+              {subtitle}
+            </p>
+          )}
+          <h2 id={titleId} className="font-display text-3xl sm:text-4xl tracking-[0.04em] text-ink leading-none">
             {title}
           </h2>
-          {subtitle && <p className="mt-1 font-mono text-xs text-accent">{subtitle}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {headerActions}
           <button
             type="button"
             className="btn !p-2"
-            aria-label="Close dialog"
+            aria-label="Close modal"
             onClick={() => dialogRef.current?.close()}
           >
             <X size={18} />
           </button>
         </div>
       </div>
-      <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+      <div className={`min-h-0 flex-1 overflow-y-auto ${fullScreen ? 'p-3 sm:p-4 flex flex-col' : 'px-5 py-6 sm:px-7'}`}>
+        {children}
+      </div>
     </dialog>
   );
 }

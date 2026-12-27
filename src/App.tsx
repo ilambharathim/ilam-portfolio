@@ -1,145 +1,185 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
-import { motion, MotionConfig } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowRight,
   ArrowUp,
   Award,
-  Briefcase,
-  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Code2,
-  Copy,
   Cpu,
   Download,
   ExternalLink,
   Eye,
-  FileText,
+  FlaskConical,
   Github,
   GraduationCap,
   Linkedin,
   Mail,
   MapPin,
-  Menu,
-  Microscope,
   Phone,
+  Play,
   RotateCcw,
-  SlidersHorizontal,
-  X,
 } from 'lucide-react';
 import {
-  achievements,
-  certs,
-  education,
-  experience,
+  aboutParagraphs,
+  awards,
+  certifications,
+  compactProfile,
+  developerStats,
+  educationList,
+  experiences,
+  heroTags,
   me,
-  problemSolving,
   projects,
-  quickStats,
-  skills,
+  researchFeature,
+  skillLibrary,
   Project,
   ProjectCategory,
 } from './data/portfolio';
+import ParticleIntro from './components/ParticleIntro';
+import HeroParticles from './components/HeroParticles';
+import TiltCard from './components/TiltCard';
+import ProfileGate, { VisitorProfile } from './components/ProfileGate';
+import Header from './components/Header';
+import ProjectArtwork from './components/ProjectArtwork';
 import Modal from './components/Modal';
-import Intro from './components/Intro';
 
-type SectionKey = 'experience' | 'skills' | 'achievements' | 'projects' | 'research';
-type Profile = 'Recruiter' | 'Engineer' | 'Researcher';
+const INTRO_STORAGE_KEY = 'ib_series_intro_done_v4';
 
-const profiles: Record<Profile, SectionKey[]> = {
-  Recruiter: ['experience', 'projects', 'skills', 'achievements', 'research'],
-  Engineer: ['projects', 'skills', 'experience', 'research', 'achievements'],
-  Researcher: ['research', 'projects', 'experience', 'skills', 'achievements'],
+type SectionKey = 'about' | 'projects' | 'experience' | 'research' | 'skills' | 'achievements';
+
+const profileSectionOrder: Record<VisitorProfile, SectionKey[]> = {
+  RECRUITER: ['about', 'experience', 'projects', 'skills', 'achievements', 'research'],
+  ENGINEER: ['projects', 'skills', 'experience', 'research', 'about', 'achievements'],
+  RESEARCHER: ['research', 'about', 'projects', 'experience', 'skills', 'achievements'],
 };
 
-const profileMeta: { id: Profile; desc: string; icon: typeof Briefcase }[] = [
-  { id: 'Recruiter', desc: 'Experience, impact, skills & resume', icon: Briefcase },
-  { id: 'Engineer', desc: 'Projects, architectures & EDA tools', icon: Cpu },
-  { id: 'Researcher', desc: 'Publication work & simulation studies', icon: Microscope },
+const projectCategories: ProjectCategory[] = [
+  'ALL',
+  'VLSI & ANALOG',
+  'RTL & VERIFICATION',
+  'EDGE AI & FPGA',
 ];
 
-const projectFilters: ('All' | ProjectCategory)[] = [
-  'All',
-  'VLSI & Analog',
-  'RTL & Verification',
-  'Edge AI & FPGA',
+const marqueeItems = [
+  'VLSI DESIGN',
+  '180 nm CMOS CDC',
+  '90 nm INTEGER-N PLL',
+  '22 nm FINFET SRAM',
+  'SYSTEMVERILOG RTL',
+  'POLARFIRE SoC FPGA',
+  'SPIKING NEURAL NETWORKS',
+  'CADENCE VIRTUOSO',
+  'SPECTRE SIMULATION',
+  'EDGE AI ACCELERATORS',
+];
+
+const floatingChips = [
+  {
+    label: '180 nm · CMOS CDC',
+    dot: 'bg-[#FF5A36]',
+    pos: 'top-[32%] left-[-10%] xl:left-[-12%]',
+    delay: '0s',
+  },
+  {
+    label: 'POLARFIRE · SNN',
+    dot: 'bg-sky-400',
+    pos: 'top-[52%] right-[-4%] xl:right-[-8%]',
+    delay: '-1.8s',
+  },
+  {
+    label: 'RTL · SYSTEMVERILOG',
+    dot: 'bg-emerald-400',
+    pos: 'bottom-[22%] left-[-2%] xl:left-[-8%]',
+    delay: '-3.1s',
+  },
+  {
+    label: '22 nm · FINFET',
+    dot: 'bg-indigo-400',
+    pos: 'top-[22%] right-[-2%] xl:right-[-6%]',
+    delay: '-2.4s',
+  },
 ];
 
 const ext = { target: '_blank', rel: 'noreferrer' };
 
-const sectionLabels: Record<string, string> = {
-  projects: 'Projects',
-  experience: 'Experience',
-  research: 'Research',
-  skills: 'Skills',
-  achievements: 'Achievements',
-  education: 'Education',
-  contact: 'Contact',
-};
-
 export default function App() {
   const [stage, setStage] = useState<'intro' | 'pick' | 'site'>(() => {
-    if (typeof window !== 'undefined' && window.location.hash) {
-      return 'site';
-    }
+    if (typeof window === 'undefined') return 'intro';
+    if (window.location.hash) return 'site';
+    try {
+      if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1') return 'pick';
+    } catch {}
     return 'intro';
   });
-  const [profile, setProfile] = useState<Profile>('Recruiter');
-  const [openProject, setOpenProject] = useState<Project | null>(null);
+
+  const [profile, setProfile] = useState<VisitorProfile>('RECRUITER');
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const [skillCat, setSkillCat] = useState<string>('All');
-  const [projectCat, setProjectCat] = useState<'All' | ProjectCategory>('All');
-  const ringRef = useRef<HTMLDivElement>(null);
+  const [projectCat, setProjectCat] = useState<ProjectCategory>('ALL');
+  const [skillTab, setSkillTab] = useState<string>('ALL');
+  const [openEpisode, setOpenEpisode] = useState<string>(experiences[0].episode);
+  const railRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-        ringRef.current.classList.add('visible');
-      }
-    };
-    const onLeave = () => ringRef.current?.classList.remove('visible');
-    window.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseleave', onLeave);
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseleave', onLeave);
-    };
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const megaWordY = useTransform(heroProgress, [0, 1], ['0%', '22%']);
+  const megaWordScale = useTransform(heroProgress, [0, 1], [1, 1.08]);
+  const portraitY = useTransform(heroProgress, [0, 1], ['0%', '-6%']);
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(me.email).then(
-      () => {
-        setCopied('copied');
-        window.setTimeout(() => setCopied('idle'), 2200);
-      },
-      () => {
-        setCopied('failed');
-        window.setTimeout(() => setCopied('idle'), 2200);
-      }
-    );
+  const finishIntro = () => {
+    try {
+      window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
+    } catch {}
+    setStage('pick');
   };
 
-  const downloadBtn = (label = 'Download resume', variant = 'btn') => (
-    <a className={variant} href={me.resume} download={me.resumeFilename}>
-      <Download size={16} />
-      {label}
-    </a>
-  );
+  const replayIntro = () => {
+    try {
+      window.sessionStorage.removeItem(INTRO_STORAGE_KEY);
+    } catch {}
+    setStage('intro');
+  };
+
+  const selectProfile = (p: VisitorProfile) => {
+    setProfile(p);
+    setStage('site');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  useEffect(() => {
+    if (stage !== 'site' || !window.location.hash) return;
+    const id = window.location.hash.slice(1);
+    const t = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [stage]);
+
+  const scrollRail = (dir: number) => {
+    railRef.current?.scrollBy({ left: dir * 420, behavior: 'smooth' });
+  };
 
   if (stage === 'intro') {
     return (
       <MotionConfig reducedMotion="user">
-        <Intro done={() => setStage('pick')} />
+        <div className="film-grain" aria-hidden="true" />
+        <ParticleIntro onComplete={finishIntro} />
       </MotionConfig>
     );
   }
@@ -147,735 +187,905 @@ export default function App() {
   if (stage === 'pick') {
     return (
       <MotionConfig reducedMotion="user">
-        <main className="min-h-screen die-grid grid place-content-center gap-8 p-6 text-center relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.1)_0%,transparent_55%)]"
-          />
-          <div className="relative">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-              {me.name} · Portfolio
-            </p>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-ink">
-              Who’s exploring my portfolio?
-            </h1>
-            <p className="mt-2 text-sm text-mute max-w-md mx-auto">
-              Choose a perspective to prioritize the most relevant sections first. You can switch anytime.
-            </p>
-          </div>
-          <div className="relative grid sm:grid-cols-3 gap-4 max-w-3xl mx-auto w-full">
-            {profileMeta.map(({ id, desc, icon: Icon }) => (
-              <motion.button
-                key={id}
-                type="button"
-                whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.99 }}
-                className="card cursor-pointer text-left flex flex-col gap-3 w-full"
-                onClick={() => {
-                  setProfile(id);
-                  setStage('site');
-                  window.scrollTo(0, 0);
-                }}
-              >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
-                  <Icon size={20} />
-                </span>
-                <div>
-                  <strong className="font-head text-xl block text-ink">{id}</strong>
-                  <span className="text-mute text-sm mt-1 block">{desc}</span>
-                </div>
-                <span className="mt-auto inline-flex items-center gap-1 font-mono text-xs text-hi">
-                  Enter view <ArrowRight size={13} />
-                </span>
-              </motion.button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="relative mx-auto font-mono text-xs text-mute hover:text-accent cursor-pointer inline-flex items-center gap-1.5"
-            onClick={() => setStage('intro')}
-          >
-            <RotateCcw size={13} /> Replay intro
-          </button>
-        </main>
+        <div className="film-grain" aria-hidden="true" />
+        <ProfileGate onSelect={selectProfile} onReplayIntro={replayIntro} />
       </MotionConfig>
     );
   }
 
   const filteredProjects =
-    projectCat === 'All' ? projects : projects.filter((p) => p.category === projectCat);
+    projectCat === 'ALL' ? projects : projects.filter((p) => p.category === projectCat);
+
+  const filteredSkills =
+    skillTab === 'ALL' ? skillLibrary : skillLibrary.filter((s) => s.id === skillTab);
 
   const sections: Record<SectionKey, ReactNode> = {
-    experience: (
-      <section id="experience" key="experience">
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Internships</p>
-            <h2 className="mt-1">Experience</h2>
-          </div>
-          <p className="text-sm text-mute max-w-md">
-            Hands-on roles spanning edge AI accelerators, analog CMOS IC simulation, and embedded hardware interfacing.
-          </p>
-        </div>
-        <ol className="relative border-l border-accent/35 space-y-6 pl-6 sm:pl-8">
-          {experience.map((item) => (
-            <li key={`${item.role}-${item.org}`} className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute -left-[1.92rem] sm:-left-[2.42rem] top-6 h-3.5 w-3.5 rounded-full border-2 border-accent bg-bg"
-              />
-              <article className="card">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+    about: (
+      <section id="about" key="about" className="series-section bg-bg2 border-y border-white/5">
+        <div className="grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
+          <motion.div
+            initial={{ opacity: 0, x: -26 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mx-auto w-full max-w-md lg:max-w-none"
+          >
+            <TiltCard>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-bg shadow-[0_32px_80px_-24px_rgba(0,0,0,0.85)]">
+                <img
+                  src={me.portraitEditorial}
+                  alt="Ilam Bharathi M — Editorial portrait"
+                  loading="lazy"
+                  className="h-full w-full object-cover object-[50%_15%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent opacity-80"
+                />
+                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
                   <div>
-                    <h3 className="text-xl font-bold text-ink">{item.role}</h3>
-                    <p className="text-sm text-hi mt-0.5">{item.org}</p>
+                    <span className="font-mono text-[0.65rem] tracking-[0.2em] text-accent">
+                      PROFILE DOSSIER
+                    </span>
+                    <p className="font-display text-2xl tracking-[0.06em] text-ink">
+                      {me.fullName}
+                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <span className="chip">{item.focus}</span>
-                    <span className="font-mono text-xs text-mute">{item.period}</span>
-                  </div>
+                  <span className="rounded-full border border-white/20 bg-bg/80 px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.12em] text-hi backdrop-blur-sm">
+                    ECE · 2024–2028
+                  </span>
                 </div>
-                <ul className="mt-4 space-y-2 text-sm sm:text-[0.95rem] text-mute list-disc pl-5 marker:text-accent">
-                  {item.highlights.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              </article>
-            </li>
-          ))}
-        </ol>
+              </div>
+            </TiltCard>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-accent">
+              <span className="h-px w-7 bg-cine" />
+              <span>ABOUT THE ENGINEER</span>
+            </div>
+            <h2 className="font-display mt-3 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+              THE PERSON BEHIND
+              <br />
+              THE CIRCUITS.
+            </h2>
+
+            <div className="mt-6 space-y-4 text-sm sm:text-base text-mute leading-relaxed max-w-2xl">
+              {aboutParagraphs.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
+
+            <dl className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {compactProfile.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-white/8 bg-card/75 px-4 py-3 transition-colors hover:border-accent/40"
+                >
+                  <dt className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-accent">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-ink">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.div>
+        </div>
       </section>
     ),
 
     projects: (
-      <section id="projects" key="projects" className="bg-bg2 border-y border-white/5">
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <section id="projects" key="projects" className="series-section overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between"
+        >
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-              Hardware, Analog &amp; RTL Portfolio
-            </p>
-            <h2 className="mt-1">Projects</h2>
+            <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-cine">
+              <span className="h-2 w-2 rounded-full bg-cine animate-pulse" />
+              <span>FEATURED SERIES · 06 ORIGINALS</span>
+            </div>
+            <h2 className="font-display mt-2 text-5xl sm:text-6xl md:text-7xl tracking-[0.04em] text-ink leading-[0.95]">
+              ORIGINALS BY ILAM BHARATHI
+            </h2>
           </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by domain">
-            {projectFilters.map((filter) => (
+
+          <div className="flex flex-wrap items-center gap-2">
+            {projectCategories.map((cat) => (
               <button
-                key={filter}
+                key={cat}
                 type="button"
-                aria-pressed={projectCat === filter}
-                className={`btn !py-1.5 !px-3 !text-xs ${projectCat === filter ? 'solid' : ''}`}
-                onClick={() => setProjectCat(filter)}
+                aria-pressed={projectCat === cat}
+                onClick={() => setProjectCat(cat)}
+                className={`btn !py-1.5 !px-3.5 !text-[0.68rem] uppercase tracking-[0.12em] ${
+                  projectCat === cat ? 'cine' : 'ghost'
+                }`}
               >
-                {filter}
+                {cat}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <p className="font-mono text-[0.7rem] tracking-[0.12em] text-mute">
+            HOVER FOR 3D TILT · SCROLL OR USE ARROWS · {filteredProjects.length} SHOWN
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollRail(-1)}
+              aria-label="Scroll posters left"
+              className="btn !p-2"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollRail(1)}
+              aria-label="Scroll posters right"
+              className="btn !p-2"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+
+        <div ref={railRef} className="poster-rail">
+          {filteredProjects.map((p) => (
+            <div key={p.id} className="w-[84vw] sm:w-[23.5rem] lg:w-[24.5rem] shrink-0 snap-start flex">
+              <TiltCard className="w-full flex">
+                <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-card shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-colors hover:border-[#FF5A36]/55">
+                  <div className="relative aspect-[16/11] w-full overflow-hidden bg-bg">
+                    <ProjectArtwork
+                      id={p.id}
+                      className="transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-card/15 to-transparent"
+                    />
+                    <span className="absolute left-4 top-3.5 rounded bg-bg/80 px-2 py-0.5 font-mono text-[0.6rem] tracking-[0.16em] text-hi backdrop-blur-sm border border-white/10">
+                      {p.seasonTag}
+                    </span>
+                    {p.status && (
+                      <span className="absolute right-4 top-3.5 rounded bg-cine/90 px-2 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-white">
+                        {p.status}
+                      </span>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="poster-num absolute -bottom-2 right-3 text-7xl sm:text-8xl"
+                    >
+                      {p.number}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col gap-3 p-5 pt-3">
+                    <div>
+                      <p className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#FF6B4A]">
+                        PROJECT {p.number} · {p.category}
+                      </p>
+                      <h3 className="font-display mt-1 text-2xl sm:text-[1.7rem] tracking-[0.04em] text-ink leading-[1.05]">
+                        {p.title}
+                      </h3>
+                    </div>
+
+                    <p className="text-xs sm:text-[0.86rem] text-mute leading-relaxed line-clamp-3">
+                      {p.summary}
+                    </p>
+
+                    {p.highlight && (
+                      <p className="font-mono text-[0.72rem] text-hi">
+                        ★ {p.highlight}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {p.tags.map((t) => (
+                        <span key={t} className="tag">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-auto flex items-center gap-2 border-t border-white/10 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(p)}
+                        className="btn primary flex-1 !py-2.5 !px-3 !text-xs uppercase tracking-[0.1em]"
+                      >
+                        <Play size={13} fill="currentColor" /> View Case Study
+                      </button>
+                      {p.repo && (
+                        <a
+                          href={p.repo}
+                          {...ext}
+                          aria-label={`${p.title} GitHub repository`}
+                          title="Open GitHub repository"
+                          className="btn !p-2.5"
+                        >
+                          <Github size={17} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </TiltCard>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+
+    experience: (
+      <section id="experience" key="experience" className="series-section bg-bg2 border-y border-white/5">
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-accent">
+              <span className="h-px w-7 bg-accent" />
+              <span>SEASON 01 · INTERNSHIPS</span>
+            </div>
+            <h2 className="font-display mt-2 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+              THE JOURNEY SO FAR.
+            </h2>
+          </div>
+          <p className="text-sm text-mute max-w-sm">
+            Select any episode below to expand role details, tools, and engineering focus.
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          {experiences.map((exp) => {
+            const isOpen = openEpisode === exp.episode;
+            return (
+              <motion.article
+                key={exp.episode}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                className={`overflow-hidden rounded-2xl border transition-colors ${
+                  isOpen
+                    ? 'border-[#FF5A36]/55 bg-card'
+                    : 'border-white/10 bg-card/55 hover:border-white/25'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenEpisode(isOpen ? '' : exp.episode)}
+                  className="flex w-full items-start sm:items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left cursor-pointer"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 min-w-0">
+                    <span className="font-mono shrink-0 text-xs font-semibold tracking-[0.18em] text-[#FF5A36]">
+                      {exp.episode}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-2xl sm:text-3xl tracking-[0.05em] text-ink leading-tight">
+                        {exp.company}
+                      </h3>
+                      <p className="text-sm text-hi mt-0.5">
+                        {exp.role}
+                        {exp.location ? ` · ${exp.location}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="hidden md:inline font-mono text-xs text-mute">
+                      {exp.period}
+                    </span>
+                    <span
+                      className={`grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-bg/60 text-ink transition-transform duration-300 ${
+                        isOpen ? 'rotate-180 border-[#FF5A36]/70 text-[#FF5A36]' : ''
+                      }`}
+                    >
+                      <ChevronDown size={18} />
+                    </span>
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="border-t border-white/10 px-5 pb-6 pt-5 sm:px-7">
+                        <p className="mb-3 md:hidden font-mono text-xs text-accent">
+                          {exp.period}
+                        </p>
+                        <p className="text-sm sm:text-base text-ink/90 leading-relaxed max-w-4xl">
+                          {exp.summary}
+                        </p>
+                        <ul className="mt-4 space-y-1.5 list-disc pl-5 text-sm text-mute marker:text-[#FF5A36]">
+                          {exp.details.map((d) => (
+                            <li key={d}>{d}</li>
+                          ))}
+                        </ul>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          <span className="tag !border-cine/40 !bg-cine/12 !text-red-200">
+                            {exp.domain}
+                          </span>
+                          {exp.tags.map((t) => (
+                            <span key={t} className="tag">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.article>
+            );
+          })}
+        </div>
+      </section>
+    ),
+
+    research: (
+      <section id="research" key="research" className="series-section circuit-grid">
+        <div className="mb-8">
+          <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-accent">
+            <FlaskConical size={15} className="text-accent" />
+            <span>RESEARCH LABORATORY</span>
+          </div>
+          <h2 className="font-display mt-2 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+            BEYOND IMPLEMENTATION.
+            <br />
+            INTO RESEARCH.
+          </h2>
+        </div>
+
+        <motion.article
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-[#0e1726] via-bg2 to-[#0b0e17] p-6 sm:p-10 shadow-[0_32px_80px_-28px_rgba(56,189,248,0.22)]"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 600 120"
+            className="pointer-events-none absolute -right-12 top-6 w-72 sm:w-96 opacity-25 fill-none"
+          >
+            <path
+              d="M0 60 Q25 10 50 60 T100 60 T150 60 T200 60 T250 60 T300 60 T350 60 T400 60 T450 60 T500 60 T550 60 T600 60"
+              stroke="#38BDF8"
+              strokeWidth="2"
+              className="trace-flow"
+            />
+          </svg>
+
+          <div className="relative">
+            <div className="flex flex-wrap items-center gap-2.5 mb-5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-mono text-[0.68rem] tracking-[0.14em] text-amber-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+                {researchFeature.status}
+              </span>
+              <span className="tag">Target Journal: {researchFeature.journal}</span>
+            </div>
+
+            <h3 className="font-head text-2xl sm:text-3xl font-bold text-ink leading-snug max-w-4xl">
+              {researchFeature.title}
+            </h3>
+
+            <p className="mt-4 max-w-3xl text-sm sm:text-base text-mute leading-relaxed">
+              {researchFeature.description}
+            </p>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              {researchFeature.pillars.map((pillar, i) => (
+                <div
+                  key={pillar.label}
+                  className="rounded-xl border border-white/10 bg-bg/70 p-4 backdrop-blur-sm transition-colors hover:border-accent/45"
+                >
+                  <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-accent">
+                    0{i + 1} · {pillar.label}
+                  </span>
+                  <p className="mt-1.5 text-sm font-semibold text-ink">{pillar.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.article>
+      </section>
+    ),
+
+    skills: (
+      <section id="skills" key="skills" className="series-section bg-bg2 border-y border-white/5">
+        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-accent">
+              <Cpu size={15} />
+              <span>INTERACTIVE TOOLCHAIN</span>
+            </div>
+            <h2 className="font-display mt-2 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+              TECHNICAL SKILLS LIBRARY
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={skillTab === 'ALL'}
+              onClick={() => setSkillTab('ALL')}
+              className={`btn !py-1.5 !px-3.5 !text-[0.68rem] uppercase tracking-[0.12em] ${
+                skillTab === 'ALL' ? 'primary' : 'ghost'
+              }`}
+            >
+              ALL
+            </button>
+            {skillLibrary.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                aria-pressed={skillTab === g.id}
+                onClick={() => setSkillTab(g.id)}
+                className={`btn !py-1.5 !px-3.5 !text-[0.68rem] uppercase tracking-[0.12em] ${
+                  skillTab === g.id ? 'primary' : 'ghost'
+                }`}
+              >
+                {g.title}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((p) => (
-            <motion.article
-              layout
-              whileHover={{ y: -4 }}
-              key={p.id}
-              className="card flex h-full flex-col gap-3.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-mono text-[0.7rem] uppercase tracking-wider text-accent">
-                  {p.category}
-                </span>
-                {p.status && (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 font-mono text-[0.68rem] text-amber-200">
-                    {p.status}
-                  </span>
-                )}
-              </div>
-
+        <div className="grid gap-5 md:grid-cols-2">
+          {filteredSkills.map((group) => (
+            <motion.article layout key={group.id} className="panel p-6 flex flex-col gap-4">
               <div>
-                <h3 className="text-lg font-bold text-ink leading-snug">{p.name}</h3>
-                <p className="mt-1.5 font-mono text-xs text-hi">{p.headlineMetric}</p>
+                <h3 className="font-display text-3xl tracking-[0.05em] text-ink">
+                  {group.title}
+                </h3>
+                <p className="text-xs text-mute mt-1">{group.subtitle}</p>
               </div>
-
-              <p className="text-sm text-mute leading-relaxed">{p.summary}</p>
-
-              <div className="flex flex-wrap gap-1.5">
-                {p.tags.map((tag) => (
-                  <span key={tag} className="chip">
-                    {tag}
+              <div className="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-lg border border-white/10 bg-bg/80 px-3 py-1.5 text-xs sm:text-[0.82rem] text-ink transition-colors hover:border-accent/55 hover:text-hi"
+                  >
+                    {item}
                   </span>
                 ))}
               </div>
-
-              <div className="mt-auto flex items-center gap-2 pt-3 border-t border-white/10">
-                <button
-                  type="button"
-                  className="btn !py-2 !px-3.5 !text-xs flex-1"
-                  onClick={() => setOpenProject(p)}
-                >
-                  View details <ArrowRight size={14} />
-                </button>
-                {p.repo ? (
-                  <a
-                    className="btn !p-2"
-                    href={p.repo}
-                    {...ext}
-                    aria-label={`Open ${p.name} on GitHub`}
-                    title="View repository on GitHub"
-                  >
-                    <Github size={17} />
-                  </a>
-                ) : (
-                  <span
-                    className="font-mono text-[0.68rem] text-mute px-1.5"
-                    title={p.repoNote}
-                  >
-                    HW only
-                  </span>
-                )}
-              </div>
+              <p className="mt-auto border-t border-white/10 pt-3.5 font-mono text-[0.7rem] text-mute">
+                <span className="text-accent">APPLIED IN → </span>
+                {group.appliedIn}
+              </p>
             </motion.article>
           ))}
         </div>
       </section>
     ),
 
-    research: (
-      <section id="research" key="research" className="bg-bg2 border-y border-white/5">
-        <div className="mb-6">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Publication Track</p>
-          <h2 className="mt-1">Beyond implementation, into research</h2>
-        </div>
-        <article className="card p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 font-mono text-xs text-hi">
-              Manuscript in preparation (ongoing)
-            </span>
-            <span className="chip">Target journal: Measurement (Elsevier)</span>
-          </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-ink leading-snug max-w-4xl">
-            Provenance-Aware Evidence Reconstruction and Parameter Identifiability in a Switched-Capacitor Time-Encoded CDC
-          </h3>
-          <p className="mt-3 text-sm sm:text-base text-mute max-w-3xl leading-relaxed">
-            A research study combining archived Cadence simulation evidence, analytical charge-balance modelling, and parameter identifiability analysis for time-encoded capacitance-to-digital converters.
-          </p>
-        </article>
-      </section>
-    ),
-
-    skills: (
-      <section id="skills" key="skills">
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-              Toolchain &amp; Foundations
-            </p>
-            <h2 className="mt-1">Technical skills</h2>
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter skills by category">
-            {['All', ...skills.map((s) => s.category)].map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={skillCat === c}
-                className={`btn !py-1.5 !px-3 !text-xs ${skillCat === c ? 'solid' : ''}`}
-                onClick={() => setSkillCat(c)}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          {skills
-            .filter((group) => skillCat === 'All' || group.category === skillCat)
-            .map((group) => (
-              <article key={group.category} className="card flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-ink">{group.category}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-md border border-white/10 bg-bg/70 px-2.5 py-1 text-xs sm:text-[0.8rem] text-ink"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-auto pt-3 border-t border-white/10 text-xs text-mute">
-                  <span className="font-mono text-accent">Applied in: </span>
-                  {group.usedIn}
-                </p>
-              </article>
-            ))}
-        </div>
-
-        <div className="mt-5 card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
-              <Code2 size={19} />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-ink">Algorithmic Problem Solving</h3>
-              <p className="text-xs text-mute">Consistent practice in C, C++ and Python alongside hardware engineering.</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {problemSolving.map((ps) => (
-              <div
-                key={ps.platform}
-                className="rounded-lg border border-white/10 bg-bg/70 px-4 py-2 text-left"
-              >
-                <span className="block font-mono text-[0.7rem] text-accent">{ps.platform}</span>
-                <span className="font-head text-lg font-bold text-ink">{ps.value}</span>
-                <span className="block text-[0.72rem] text-mute">{ps.detail}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    ),
-
     achievements: (
-      <section id="achievements" key="achievements">
-        <div className="mb-6">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Recognition</p>
-          <h2 className="mt-1">Achievements</h2>
+      <section id="achievements" key="achievements" className="series-section">
+        <div className="mb-10">
+          <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-cine">
+            <Award size={15} className="text-cine" />
+            <span>HONORS &amp; RECOGNITION</span>
+          </div>
+          <h2 className="font-display mt-2 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+            AWARDS &amp; ACHIEVEMENTS
+          </h2>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {achievements.map((a) => (
-            <article key={a.title} className="card flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-lg font-bold text-ink">{a.title}</h3>
-                <Award size={18} className="shrink-0 text-accent mt-0.5" aria-hidden="true" />
-              </div>
-              <span className="chip self-start">{a.badge}</span>
-              <p className="text-sm text-mute mt-1">{a.detail}</p>
-            </article>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {awards.map((item) => (
+            <TiltCard key={item.event} className="flex">
+              <article className="panel relative w-full overflow-hidden p-6 flex flex-col gap-3">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-cine/15 blur-2xl"
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[0.65rem] tracking-[0.18em] text-mute">
+                    {item.code}
+                  </span>
+                  <Award size={18} className="text-[#FF5A36] shrink-0" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-3xl tracking-[0.05em] text-ink leading-none">
+                  {item.event}
+                </h3>
+                <span className="tag self-start !border-cine/40 !bg-cine/12 !text-red-200">
+                  {item.distinction}
+                </span>
+                <p className="text-sm text-mute leading-relaxed mt-1">{item.detail}</p>
+              </article>
+            </TiltCard>
           ))}
         </div>
       </section>
     ),
   };
 
-  const navItems = [...profiles[profile].slice(0, 4), 'education', 'contact'];
-
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={ringRef} className="ring" aria-hidden="true" />
+      <div className="film-grain" aria-hidden="true" />
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+        className="fixed inset-x-0 top-0 z-50 h-[2px] bg-gradient-to-r from-[#FF5A36] via-[#E50914] to-[#38BDF8]"
+      />
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[74rem] items-center justify-between gap-4 px-5 py-3">
-          <a
-            href="#top"
-            className="flex items-center gap-2 font-head font-bold text-ink tracking-tight"
-            aria-label="Ilam Bharathi M home"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-md border border-accent/45 bg-card text-sm text-accent">
-              IB
-            </span>
-            <span className="hidden sm:inline text-sm">Ilam Bharathi M</span>
-          </a>
+      <Header
+        profile={profile}
+        onSwitchProfile={() => setStage('pick')}
+        onOpenResume={() => setResumeOpen(true)}
+      />
 
-          <nav className="hidden md:flex items-center gap-3.5 lg:gap-5 text-xs lg:text-sm">
-            {navItems.map((key) => (
-              <a
-                key={key}
-                href={`#${key}`}
-                className="whitespace-nowrap text-mute transition-colors hover:text-accent"
-              >
-                {sectionLabels[key]}
-              </a>
-            ))}
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent/10 px-3 py-1 font-mono text-xs text-hi transition-colors hover:bg-accent/20 cursor-pointer whitespace-nowrap"
-              onClick={() => setStage('pick')}
-            >
-              <SlidersHorizontal size={12} />
-              {profile} view
-            </button>
-          </nav>
+      <main id="home" className="relative">
+        <section
+          ref={heroRef}
+          className="relative min-h-screen w-full overflow-hidden bg-bg circuit-grid pt-20 pb-6 flex flex-col justify-between"
+        >
+          <HeroParticles />
 
-          <button
-            type="button"
-            className="btn !p-2 md:hidden"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-
-        {menuOpen && (
-          <nav
-            id="mobile-nav"
-            className="border-t border-white/10 bg-bg2 px-5 py-4 flex flex-col gap-3 md:hidden"
-          >
-            {navItems.map((key) => (
-              <a
-                key={key}
-                href={`#${key}`}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-md px-2 py-2 text-sm text-ink hover:bg-white/5 hover:text-accent"
-              >
-                {sectionLabels[key]}
-              </a>
-            ))}
-            <div className="pt-2 border-t border-white/10 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn !text-xs flex-1"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setStage('pick');
-                }}
-              >
-                <SlidersHorizontal size={14} /> Switch view ({profile})
-              </button>
-              <button
-                type="button"
-                className="btn !text-xs"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setResumeOpen(true);
-                }}
-              >
-                <FileText size={14} /> Resume
-              </button>
-            </div>
-          </nav>
-        )}
-      </header>
-
-      <main id="top">
-        <section className="relative overflow-hidden die-grid pt-12 pb-16 sm:pt-16 sm:pb-20">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-0 h-[28rem] w-[28rem] rounded-full bg-accent/10 blur-3xl"
+            className="pointer-events-none absolute right-[8%] top-[6%] h-[38rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(229,9,20,0.22)_0%,rgba(255,90,54,0.08)_38%,transparent_72%)] blur-3xl"
           />
-          <div className="relative grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
-            <div>
-              <div className="inline-flex max-w-full items-center gap-2 rounded-2xl sm:rounded-full border border-accent/30 bg-card/80 px-3 py-1.5 font-mono text-[0.72rem] text-hi mb-5 leading-snug">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
-                <span>{me.availability}</span>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[4%] bottom-[12%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,transparent_70%)] blur-3xl"
+          />
+
+          <motion.div
+            aria-hidden="true"
+            style={{ y: megaWordY, scale: megaWordScale }}
+            className="pointer-events-none hidden lg:flex inset-x-0 top-[8%] z-0 justify-center overflow-hidden px-2 absolute"
+          >
+            <span className="hero-mega-word text-[clamp(10rem,22vw,20.5rem)] tracking-[0.025em] whitespace-nowrap opacity-95">
+              PORTFOLIO
+            </span>
+          </motion.div>
+
+          <div className="relative z-10 mx-auto grid w-full max-w-[84rem] flex-1 items-end gap-8 px-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-4 pt-6 lg:pt-14">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start lg:self-end lg:pb-8"
+            >
+              <p className="font-serif-italic text-2xl sm:text-3xl text-ink/90 leading-none mb-1">
+                Hello, I&apos;m
+              </p>
+
+              <h1 className="font-display text-[3.8rem] sm:text-[5.2rem] xl:text-[6.2rem] leading-[0.86] tracking-[0.03em] text-ink drop-shadow-[0_12px_28px_rgba(0,0,0,0.7)]">
+                {me.displayFirst}
+                <br />
+                {me.displayLast}
+              </h1>
+
+              <p className="font-display mt-3 text-xl sm:text-2xl xl:text-[1.95rem] leading-[1.0] tracking-[0.08em] text-[#FF6B4A]">
+                VLSI &amp; EMBEDDED ENGINEER
+              </p>
+
+              <div className="spec-box mt-4 max-w-md rounded-sm px-4 py-3">
+                <span aria-hidden="true" className="spec-handle -left-[4px] -top-[4px]" />
+                <span aria-hidden="true" className="spec-handle -right-[4px] -top-[4px]" />
+                <span aria-hidden="true" className="spec-handle -left-[4px] -bottom-[4px]" />
+                <span aria-hidden="true" className="spec-handle -right-[4px] -bottom-[4px]" />
+                <p className="text-xs sm:text-sm text-ink/90 leading-relaxed">
+                  {me.heroDescription}
+                </p>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink leading-[1.05]">
-                ILAM BHARATHI M
-              </h1>
-              <p className="mt-3 font-head text-xl sm:text-2xl font-medium text-accent">
-                {me.tagline}
-              </p>
-              <p className="mt-4 max-w-xl text-sm sm:text-base text-ink/90">
-                {me.roleLine}
-              </p>
-              <p className="mt-2 max-w-xl text-sm text-mute leading-relaxed">
-                Building at the intersection of transistor-level CMOS design, hardware verification, FPGA-based edge AI, and embedded intelligence.
-              </p>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a className="btn solid" href="#projects">
-                  Explore my work <ArrowRight size={16} />
-                </a>
-                {downloadBtn('Download resume')}
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={() => setResumeOpen(true)}
-                >
-                  <Eye size={16} /> Preview resume
-                </button>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {heroTags.map((tag) => (
+                  <span key={tag} className="tag !bg-bg/75 backdrop-blur-sm">
+                    {tag}
+                  </span>
+                ))}
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href={me.github}
-                  {...ext}
-                  aria-label="GitHub profile"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-card/60 text-mute transition-colors hover:border-accent/50 hover:text-accent"
-                >
-                  <Github size={18} />
+                <a href="#projects" className="btn cine !py-3 !px-6 !text-xs uppercase tracking-[0.14em]">
+                  <Play size={13} fill="currentColor" /> VIEW WORK
                 </a>
                 <a
-                  href={me.linkedin}
-                  {...ext}
-                  aria-label="LinkedIn profile"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-card/60 text-mute transition-colors hover:border-accent/50 hover:text-accent"
+                  href={me.resume}
+                  download={me.resumeFilename}
+                  className="btn !py-3 !px-5 !text-xs uppercase tracking-[0.12em]"
                 >
-                  <Linkedin size={18} />
+                  <Download size={15} /> RESUME
                 </a>
-                <a
-                  href={`mailto:${me.email}`}
-                  aria-label="Send email"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-card/60 text-mute transition-colors hover:border-accent/50 hover:text-accent"
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  className="btn ghost !py-3 !px-4 !text-xs uppercase tracking-[0.12em]"
                 >
-                  <Mail size={18} />
-                </a>
-                <span className="ml-1 inline-flex items-center gap-1.5 text-xs text-mute">
-                  <MapPin size={14} className="text-accent" aria-hidden="true" />
-                  {me.location}
-                </span>
+                  <Eye size={15} /> PREVIEW
+                </button>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="hidden sm:flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[23rem] aspect-square rounded-2xl border border-accent/25 bg-card/45 p-5 backdrop-blur-sm">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 400 400"
-                  className="h-full w-full fill-none"
-                >
-                  {[
-                    'M0 70H100L140 140',
-                    'M400 85H305L260 145',
-                    'M0 320H95L140 260',
-                    'M400 330H295L260 255',
-                    'M200 0V140',
-                    'M200 400V260',
-                    'M0 200H140',
-                    'M400 200H260',
-                  ].map((d, i) => (
-                    <g key={d}>
-                      <path d={d} stroke="#1e3a5f" strokeWidth="1.75" />
-                      <path
-                        d={d}
-                        stroke="#A5F3FC"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        className="trace"
-                        style={{ animationDelay: `${-i * 0.55}s` }}
-                      />
-                    </g>
-                  ))}
-                  {[160, 180, 200, 220, 240].map((pos) => (
-                    <g key={pos}>
-                      <line x1={pos} y1="130" x2={pos} y2="140" stroke="#38BDF8" strokeWidth="2" />
-                      <line x1={pos} y1="260" x2={pos} y2="270" stroke="#38BDF8" strokeWidth="2" />
-                      <line x1="130" y1={pos} x2="140" y2={pos} stroke="#38BDF8" strokeWidth="2" />
-                      <line x1="260" y1={pos} x2="270" y2={pos} stroke="#38BDF8" strokeWidth="2" />
-                    </g>
-                  ))}
-                  <rect
-                    x="140"
-                    y="140"
-                    width="120"
-                    height="120"
-                    rx="12"
-                    fill="#0C1424"
-                    stroke="#38BDF8"
-                    strokeWidth="2"
-                  />
-                  <rect
-                    x="152"
-                    y="152"
-                    width="96"
-                    height="96"
-                    rx="8"
-                    fill="#111D30"
-                    stroke="#6366F1"
-                    strokeOpacity="0.6"
-                  />
-                  <text
-                    x="200"
-                    y="212"
-                    textAnchor="middle"
-                    fill="#F8FAFC"
-                    fontSize="40"
-                    fontWeight="700"
-                    fontFamily="Space Grotesk, sans-serif"
-                  >
-                    IB
-                  </text>
-                  <text
-                    x="200"
-                    y="236"
-                    textAnchor="middle"
-                    fill="#38BDF8"
-                    fontSize="9"
-                    letterSpacing="2"
-                    fontFamily="JetBrains Mono, monospace"
-                  >
-                    ECE · VLSI
-                  </text>
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {quickStats.map((stat) => (
+            <motion.div
+              style={{ y: portraitY }}
+              initial={{ opacity: 0, scale: 0.96, y: 26 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex justify-center self-end"
+            >
               <div
-                key={stat.label}
-                className="rounded-xl border border-white/10 bg-card/70 px-4 py-3.5 backdrop-blur-sm"
-              >
-                <span className="font-mono text-[0.7rem] uppercase tracking-wider text-accent">
-                  {stat.label}
-                </span>
-                <p className="mt-1 font-head text-2xl font-bold text-ink">{stat.value}</p>
-                <p className="text-xs text-mute">{stat.sub}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 h-[80%] w-[82%] rounded-full bg-[radial-gradient(circle,rgba(255,90,54,0.28)_0%,rgba(56,189,248,0.18)_46%,transparent_72%)] blur-2xl"
+              />
 
-        <section className="border-t border-white/5 !py-12">
-          <p className="max-w-4xl text-base sm:text-lg text-ink/90 leading-relaxed">
-            I am an Electronics and Communication Engineering student focused on VLSI design, semiconductor technologies, RTL verification, and embedded intelligence. My work spans transistor-level CMOS analog circuits, 22 nm FinFET SRAM layout scaling, FPGA-based spiking neural network accelerators, and SystemVerilog verification tooling — translating theory into simulation-verified and hardware-oriented engineering systems.
-          </p>
-        </section>
-
-        {profiles[profile].map((key) => sections[key])}
-
-        <section id="education" className="bg-bg2 border-y border-white/5">
-          <div className="mb-6">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Academics</p>
-            <h2 className="mt-1">Education</h2>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            {education.map((edu) => (
-              <article key={edu.institution} className="card flex flex-col gap-2">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent shrink-0">
-                    <GraduationCap size={18} />
-                  </span>
-                  <span className="font-mono text-xs text-mute">{edu.period}</span>
+              {floatingChips.map((chip) => (
+                <div
+                  key={chip.label}
+                  style={{ animationDelay: chip.delay }}
+                  className={`float-chip pointer-events-none absolute z-20 hidden md:flex items-center gap-2 rounded-full border border-white/15 bg-bg/85 px-3 py-1.5 font-mono text-[0.62rem] tracking-[0.12em] text-ink shadow-[0_12px_28px_-8px_rgba(0,0,0,0.85)] backdrop-blur-md ${chip.pos}`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${chip.dot}`} />
+                  {chip.label}
                 </div>
-                <h3 className="text-lg font-bold text-ink mt-1">{edu.institution}</h3>
-                <p className="text-sm text-mute">{edu.degree}</p>
-                <span className="chip self-start mt-1">{edu.score}</span>
+              ))}
+
+              {/* Mobile-only crimson PORTFOLIO wordmark layered strictly behind the portrait */}
+              <span
+                aria-hidden="true"
+                className="hero-mega-word pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-0 text-[5.4rem] sm:text-[7.5rem] whitespace-nowrap lg:hidden opacity-90"
+              >
+                PORTFOLIO
+              </span>
+
+              <img
+                src={me.portraitCutout}
+                alt="Ilam Bharathi M"
+                className="portrait-blend relative z-10 mt-6 lg:mt-0 h-[25rem] sm:h-[32rem] lg:h-[min(78vh,45rem)] w-auto aspect-[3/4] object-contain object-bottom drop-shadow-[0_28px_54px_rgba(0,0,0,0.95)] select-none"
+              />
+            </motion.div>
+          </div>
+
+          <div className="relative z-20 mx-auto mt-2 w-full max-w-[84rem] px-5 space-y-3">
+            <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-bg2/88 px-5 py-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.68rem] tracking-[0.12em] text-ink">
+                <span className="font-semibold text-ink">{me.institution}</span>
+                <span className="hidden sm:inline text-white/25">|</span>
+                <span className="text-mute">{me.degree}</span>
+                <span className="hidden sm:inline text-white/25">|</span>
+                <span className="text-accent">CGPA {me.cgpa}</span>
+                <span className="hidden sm:inline text-white/25">|</span>
+                <span className="text-mute">{me.batch}</span>
+              </div>
+              <div className="inline-flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.14em] text-emerald-300 shrink-0">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                {me.availability}
+              </div>
+            </div>
+
+            <div className="marquee-wrap py-1" aria-hidden="true">
+              <div className="marquee-track font-mono text-[0.66rem] tracking-[0.22em] text-mute/80">
+                {[...marqueeItems, ...marqueeItems].map((item, i) => (
+                  <span key={`${item}-${i}`} className="flex items-center gap-10 whitespace-nowrap">
+                    <span>{item}</span>
+                    <span className="h-1 w-1 rounded-full bg-[#FF5A36]" />
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {profileSectionOrder[profile].map((key) => sections[key])}
+
+        <section id="education" className="series-section bg-bg2 border-y border-white/5">
+          <div className="mb-8">
+            <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-accent">
+              <GraduationCap size={15} />
+              <span>ACADEMIC CREDENTIALS</span>
+            </div>
+            <h2 className="font-display mt-2 text-5xl sm:text-6xl tracking-[0.04em] text-ink leading-[0.95]">
+              EDUCATION &amp; CERTIFICATIONS
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {educationList.map((edu) => (
+              <article key={edu.school} className="panel p-6 flex flex-col gap-2">
+                <span className="font-mono text-[0.68rem] tracking-[0.14em] text-accent">
+                  {edu.period}
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl tracking-[0.04em] text-ink leading-tight">
+                  {edu.school}
+                </h3>
+                <p className="text-sm text-mute">{edu.program}</p>
+                <span className="tag self-start mt-2">{edu.metric}</span>
               </article>
             ))}
           </div>
 
-          <div className="mt-12 mb-5">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-              Continuous Learning
-            </p>
-            <h2 className="mt-1">Certifications</h2>
-          </div>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {certs.map((c) => (
-              <li key={`${c.title}-${c.issuer}`} className="card flex flex-col gap-1.5 !p-4">
-                <span className="text-sm font-semibold text-ink leading-snug">{c.title}</span>
+          <h3 className="font-mono mt-12 mb-4 text-xs tracking-[0.2em] text-accent uppercase">
+            Verified Certifications (08)
+          </h3>
+          <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {certifications.map((c) => (
+              <li key={c.name} className="panel p-4 flex flex-col gap-2">
+                <span className="text-sm font-semibold text-ink leading-snug">{c.name}</span>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                   <span className="text-xs text-mute">{c.issuer}</span>
-                  {c.score && <span className="chip">{c.score}</span>}
+                  {c.score && <span className="tag">{c.score}</span>}
                 </div>
               </li>
             ))}
           </ul>
+
+          <div className="mt-12 rounded-2xl border border-white/10 bg-bg/75 p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex items-start gap-3.5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent/35 bg-accent/10 text-accent">
+                <Code2 size={21} />
+              </span>
+              <div>
+                <p className="font-mono text-[0.66rem] uppercase tracking-[0.18em] text-accent">
+                  Developer Profile
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl tracking-[0.04em] text-ink">
+                  ALGORITHMIC PROBLEM SOLVING
+                </h3>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+              {developerStats.map((s) => (
+                <div
+                  key={s.platform}
+                  className="rounded-xl border border-white/10 bg-card px-5 py-3.5 min-w-[10.5rem]"
+                >
+                  <span className="block font-mono text-[0.62rem] tracking-[0.16em] text-accent">
+                    {s.platform}
+                  </span>
+                  <span className="font-display block text-4xl tracking-[0.04em] text-ink leading-none mt-1">
+                    {s.value}
+                  </span>
+                  <span className="block text-[0.72rem] text-mute mt-1">{s.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section id="contact">
-          <div className="card p-6 sm:p-10">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">Get in touch</p>
-            <h2 className="mt-2">Let’s build what’s next.</h2>
-            <p className="mt-2 text-sm sm:text-base text-mute max-w-2xl leading-relaxed">
-              Open to internships and research collaborations in semiconductor engineering, VLSI design, RTL verification, analog/mixed-signal IC, and embedded intelligence.
-            </p>
+        <section id="contact" className="series-section circuit-grid">
+          <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-gradient-to-br from-card via-bg2 to-bg p-8 sm:p-12 shadow-[0_36px_90px_-30px_rgba(0,0,0,0.9)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-cine/15 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-accent/10 blur-3xl"
+            />
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a className="btn solid" href={me.linkedin} {...ext}>
-                <Linkedin size={16} /> Connect on LinkedIn
-              </a>
-              <a className="btn" href={me.github} {...ext}>
-                <Github size={16} /> Explore GitHub
-              </a>
-              <a className="btn" href={`mailto:${me.email}`}>
-                <Mail size={16} /> Send an email
-              </a>
-              <button type="button" className="btn" onClick={copyEmail}>
-                {copied === 'copied' ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                <span aria-live="polite">
-                  {copied === 'copied'
-                    ? 'Email copied'
-                    : copied === 'failed'
-                    ? 'Copy failed'
-                    : 'Copy email'}
+            <div className="relative">
+              <div className="flex items-center gap-2.5 font-mono text-[0.7rem] tracking-[0.22em] text-[#FF5A36]">
+                <span className="h-px w-8 bg-[#FF5A36]" />
+                <span>SEASON FINALE · CONNECT</span>
+              </div>
+              <h2 className="font-display mt-3 text-5xl sm:text-6xl md:text-7xl tracking-[0.04em] text-ink leading-[0.95]">
+                THE NEXT CHAPTER
+                <br />
+                STARTS HERE.
+              </h2>
+              <p className="mt-4 max-w-2xl text-sm sm:text-base text-mute leading-relaxed">
+                Interested in semiconductor design, hardware verification, embedded systems or intelligent computing? Let&apos;s connect.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={me.linkedin} {...ext} className="btn primary !py-3 !px-5 !text-xs uppercase tracking-[0.12em]">
+                  <Linkedin size={16} /> CONNECT ON LINKEDIN
+                </a>
+                <a href={me.github} {...ext} className="btn !py-3 !px-5 !text-xs uppercase tracking-[0.12em]">
+                  <Github size={16} /> EXPLORE GITHUB
+                </a>
+                <a href={`mailto:${me.email}`} className="btn !py-3 !px-5 !text-xs uppercase tracking-[0.12em]">
+                  <Mail size={16} /> SEND EMAIL
+                </a>
+                <a href={me.resume} download={me.resumeFilename} className="btn cine !py-3 !px-5 !text-xs uppercase tracking-[0.12em]">
+                  <Download size={16} /> DOWNLOAD RESUME
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  className="btn ghost !py-3 !px-5 !text-xs uppercase tracking-[0.12em]"
+                >
+                  <Eye size={16} /> PREVIEW RESUME
+                </button>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 pt-6 text-sm text-mute">
+                <a href={`mailto:${me.email}`} className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm text-hi hover:underline break-all">
+                  <Mail size={15} className="text-accent shrink-0" />
+                  {me.email}
+                </a>
+                <a href={`tel:${me.phone}`} className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm text-ink hover:text-accent">
+                  <Phone size={15} className="text-accent shrink-0" />
+                  {me.phoneDisplay}
+                </a>
+                <span className="inline-flex items-center gap-2 text-xs">
+                  <MapPin size={15} className="text-accent shrink-0" />
+                  {me.location}
                 </span>
-              </button>
-              <a className="btn" href={`tel:${me.phone}`}>
-                <Phone size={16} /> {me.phoneDisplay}
-              </a>
-              {downloadBtn('Download resume')}
-            </div>
-
-            <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-mute">
-              <a href={`mailto:${me.email}`} className="font-mono text-xs sm:text-sm text-hi hover:underline break-all">
-                {me.email}
-              </a>
-              <span className="inline-flex items-center gap-1.5 text-xs">
-                <MapPin size={14} className="text-accent" aria-hidden="true" />
-                {me.location}
-              </span>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-bg2/60">
-        <div className="mx-auto flex max-w-[74rem] flex-col sm:flex-row items-center justify-between gap-4 px-5 py-6 text-sm text-mute">
-          <span>© 2026 {me.name}. All rights reserved.</span>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+      <footer className="border-t border-white/10 bg-bg">
+        <div className="mx-auto flex max-w-[82rem] flex-col sm:flex-row items-center justify-between gap-4 px-5 py-7 text-xs text-mute">
+          <div className="flex items-center gap-3">
+            <span className="font-display text-2xl tracking-[0.06em] text-cine">IB</span>
+            <span className="font-mono tracking-[0.1em]">
+              © 2026 {me.fullName} · {me.seriesLabel}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
-              className="btn ghost !py-1.5 !px-3 !text-xs"
               onClick={() => setStage('pick')}
+              className="btn ghost !py-1.5 !px-3 !text-[0.68rem] uppercase tracking-[0.12em]"
             >
-              <SlidersHorizontal size={13} /> Switch view
+              Switch Profile
             </button>
             <button
               type="button"
-              className="btn ghost !py-1.5 !px-3 !text-xs"
-              onClick={() => setStage('intro')}
+              onClick={replayIntro}
+              className="btn ghost !py-1.5 !px-3 !text-[0.68rem] uppercase tracking-[0.12em]"
             >
-              <RotateCcw size={13} /> Replay intro
+              <RotateCcw size={12} /> Replay Intro
             </button>
-            <a
-              href="#top"
-              className="btn !p-2"
-              aria-label="Back to top"
-              title="Back to top"
-            >
-              <ArrowUp size={16} />
+            <a href="#home" aria-label="Back to top" className="btn !p-2">
+              <ArrowUp size={15} />
             </a>
           </div>
         </div>
       </footer>
 
-      {openProject && (
+      {activeProject && (
         <Modal
-          title={openProject.name}
-          subtitle={`${openProject.domain}${openProject.status ? ` · ${openProject.status}` : ''}`}
-          onClose={() => setOpenProject(null)}
+          title={activeProject.title}
+          subtitle={`PROJECT ${activeProject.number} · ${activeProject.domain}${activeProject.status ? ` · ${activeProject.status}` : ''}`}
+          onClose={() => setActiveProject(null)}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            {openProject.metrics.map((m) => (
-              <div
-                key={m.label}
-                className="rounded-lg border border-accent/20 bg-card/80 px-3 py-2.5"
-              >
-                <span className="block font-mono text-[0.68rem] uppercase tracking-wider text-accent">
-                  {m.label}
+          <div className="relative mb-6 aspect-[21/9] w-full overflow-hidden rounded-xl border border-white/10 bg-bg">
+            <ProjectArtwork id={activeProject.id} />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/85 via-transparent to-transparent" />
+            <div className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[0.7rem] tracking-[0.12em] text-hi">
+                {activeProject.hardwareOrNode}
+              </span>
+              {activeProject.highlight && (
+                <span className="tag !border-cine/45 !bg-cine/20 !text-white">
+                  {activeProject.highlight}
                 </span>
-                <span className="mt-1 block font-head text-sm font-bold text-ink">{m.value}</span>
-              </div>
-            ))}
+              )}
+            </div>
           </div>
 
           <div className="mb-6">
-            <h3 className="font-mono text-xs uppercase tracking-wider text-accent mb-2.5">
-              Architecture Flow
+            <h3 className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-accent mb-2.5">
+              System Architecture Flow
             </h3>
             <div className="flex flex-wrap items-center gap-2">
-              {openProject.archSteps.map((step, idx) => (
+              {activeProject.archFlow.map((step, i) => (
                 <div key={step} className="flex items-center gap-2">
-                  <span className="rounded-md border border-white/15 bg-card px-2.5 py-1.5 text-xs font-medium text-ink">
+                  <span className="rounded-lg border border-white/12 bg-card px-3 py-1.5 font-mono text-xs text-ink">
                     {step}
                   </span>
-                  {idx < openProject.archSteps.length - 1 && (
+                  {i < activeProject.archFlow.length - 1 && (
                     <ArrowRight size={14} className="text-accent shrink-0" aria-hidden="true" />
                   )}
                 </div>
@@ -883,35 +1093,54 @@ export default function App() {
             </div>
           </div>
 
-          <div className="space-y-4 text-sm sm:text-[0.95rem]">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             {(
               [
-                ['Problem Statement', openProject.problem],
-                ['Objective', openProject.goal],
-                ['Architecture', openProject.arch],
-                ['Methodology', openProject.method],
-                ['Tools & Technologies', openProject.stack],
-                ['Outcome & Verification', openProject.result],
+                ['Overview', activeProject.overview],
+                ['Problem Statement', activeProject.problem],
+                ['Engineering Objective', activeProject.objective],
+                ['Architecture', activeProject.architecture],
+                ['Methodology', activeProject.methodology],
+                ['Verified Results', activeProject.results],
               ] as [string, string][]
-            ).map(([heading, body]) => (
-              <div key={heading} className="rounded-lg border border-white/5 bg-card/40 p-3.5">
-                <h3 className="font-mono text-xs uppercase tracking-wider text-accent mb-1">
-                  {heading}
+            ).map(([label, text]) => (
+              <div key={label} className="rounded-xl border border-white/8 bg-card/60 p-4">
+                <h3 className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-accent mb-1.5">
+                  {label}
                 </h3>
-                <p className="text-ink/90 leading-relaxed">{body}</p>
+                <p className="text-sm text-ink/90 leading-relaxed">{text}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            {openProject.repo ? (
-              <a className="btn solid" href={openProject.repo} {...ext}>
-                <Github size={16} /> View GitHub repository <ExternalLink size={14} />
+          <div className="mt-5">
+            <h3 className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-accent mb-2">
+              Technologies &amp; Tools
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {activeProject.technologies.map((tech) => (
+                <span key={tech} className="tag">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+            {activeProject.repo ? (
+              <a href={activeProject.repo} {...ext} className="btn primary !py-2.5 !px-5 !text-xs uppercase tracking-[0.12em]">
+                <Github size={15} /> Open GitHub Repository <ExternalLink size={13} />
               </a>
             ) : (
-              <span className="text-xs text-mute">{openProject.repoNote}</span>
+              <span className="font-mono text-xs text-mute">
+                Hardware prototype — no public repository linked
+              </span>
             )}
-            <button type="button" className="btn ghost" onClick={() => setOpenProject(null)}>
+            <button
+              type="button"
+              onClick={() => setActiveProject(null)}
+              className="btn ghost !py-2.5 !px-4 !text-xs uppercase tracking-[0.12em]"
+            >
               Close
             </button>
           </div>
@@ -920,41 +1149,45 @@ export default function App() {
 
       {resumeOpen && (
         <Modal
-          title="Resume Preview"
-          subtitle={me.resumeFilename}
+          title="RESUME"
+          subtitle={`${me.fullName} · ${me.resumeFilename}`}
+          fullScreen
           onClose={() => setResumeOpen(false)}
           headerActions={
             <>
               <a
-                className="btn solid !py-1.5 !px-3 !text-xs hidden sm:inline-flex"
                 href={me.resume}
                 download={me.resumeFilename}
+                className="btn primary !py-2 !px-3.5 !text-[0.7rem] uppercase tracking-[0.1em] hidden sm:inline-flex"
               >
-                <Download size={14} /> Download
+                <Download size={14} /> Download PDF
               </a>
               <a
-                className="btn !py-1.5 !px-3 !text-xs hidden sm:inline-flex"
                 href={me.resume}
                 {...ext}
+                className="btn !py-2 !px-3.5 !text-[0.7rem] uppercase tracking-[0.1em] hidden sm:inline-flex"
               >
-                <ExternalLink size={14} /> Open tab
+                <ExternalLink size={14} /> Open Tab
               </a>
             </>
           }
         >
           <div className="flex flex-wrap gap-2 mb-3 sm:hidden">
-            {downloadBtn('Download PDF', 'btn solid !py-2 !px-3 !text-xs flex-1')}
-            <a className="btn !py-2 !px-3 !text-xs flex-1" href={me.resume} {...ext}>
-              <ExternalLink size={14} /> Open in new tab
+            <a
+              href={me.resume}
+              download={me.resumeFilename}
+              className="btn primary !py-2 !px-3 !text-xs flex-1"
+            >
+              <Download size={14} /> Download PDF
+            </a>
+            <a href={me.resume} {...ext} className="btn !py-2 !px-3 !text-xs flex-1">
+              <ExternalLink size={14} /> Open Tab
             </a>
           </div>
-          <p className="text-xs text-mute mb-3 sm:hidden">
-            If your mobile browser cannot display the PDF inline below, tap Download PDF or Open in new tab.
-          </p>
           <iframe
             title="Ilam Bharathi M Resume PDF"
             src={`${me.resume}#view=FitH`}
-            className="w-full h-[68vh] rounded-lg border border-white/10 bg-white"
+            className="w-full flex-1 min-h-[65vh] rounded-lg border border-white/10 bg-white"
           />
         </Modal>
       )}

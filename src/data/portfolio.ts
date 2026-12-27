@@ -1,10 +1,21 @@
 export const me = {
-  name: 'Ilam Bharathi M',
-  shortName: 'ILAM BHARATHI',
+  fullName: 'Ilam Bharathi M',
+  displayFirst: 'ILAM',
+  displayLast: 'BHARATHI.',
+  seriesLabel: 'THE ENGINEERING SERIES',
   initials: 'IB',
-  tagline: 'Engineering beyond silicon.',
-  roleLine: 'Pre-final-year B.E. ECE Student · VLSI, Analog CMOS, RTL Verification & Embedded Systems',
-  availability: 'Seeking internships in VLSI Design, RTL Verification, Analog/Mixed-Signal & Embedded Systems',
+  tagline: 'ENGINEERING BEYOND SILICON.',
+  secondaryTagline:
+    'Building at the intersection of semiconductor design, intelligent hardware and next-generation computing.',
+  heroDescription:
+    "I'm an ECE student exploring semiconductor design, hardware verification, embedded systems and intelligent computing. I enjoy turning engineering concepts into practical hardware-oriented solutions.",
+  positioning:
+    'Electronics and Communication Engineering Student | VLSI | Semiconductor Design | RTL Verification | Embedded Systems | Edge AI',
+  institution: 'CHENNAI INSTITUTE OF TECHNOLOGY',
+  degree: 'B.E. ELECTRONICS AND COMMUNICATION ENGINEERING',
+  cgpa: '8.34',
+  batch: '2024–2028',
+  availability: 'OPEN TO INTERNSHIP OPPORTUNITIES',
   location: 'Chennai, Tamil Nadu, India',
   email: 'ilambharathim.ece2024@citchennai.net',
   phone: '+919360239718',
@@ -13,273 +24,321 @@ export const me = {
   github: 'https://github.com/ilambharathim',
   resume: './assets/Ilambharathi_Resume.pdf',
   resumeFilename: 'Ilambharathi_Resume.pdf',
+  portraitCutout: './assets/ilam-portrait-cutout.webp',
+  portraitEditorial: './assets/ilam-profile-editorial.webp',
+  portraitOriginal: './assets/ilam-profile.webp.png',
 };
+
+export const heroTags = [
+  'VLSI DESIGN',
+  'CMOS CIRCUITS',
+  'RTL VERIFICATION',
+  'EMBEDDED SYSTEMS',
+  'EDGE AI',
+];
+
+export const aboutParagraphs = [
+  'I am Ilam Bharathi M, an Electronics and Communication Engineering student at Chennai Institute of Technology. My interests lie in VLSI design, semiconductor engineering, RTL verification and embedded intelligence.',
+  'Through internships, research and engineering projects, I have explored transistor-level CMOS design, FPGA-based systems, digital verification and hardware-efficient AI architectures.',
+  'I am particularly interested in understanding how efficient hardware architectures can enable the next generation of intelligent computing.',
+];
+
+export const compactProfile = [
+  { label: 'Institution', value: 'Chennai Institute of Technology' },
+  { label: 'Program', value: 'B.E. ECE (2024–2028)' },
+  { label: 'Academic Standing', value: 'CGPA 8.34' },
+  { label: 'Core Focus', value: 'VLSI · RTL · Embedded · Edge AI' },
+  { label: 'Location', value: 'Chennai, Tamil Nadu, India' },
+  { label: 'Status', value: 'Open to Internships' },
+];
+
+export type ProjectArtId = 'snn' | 'cdc' | 'pll' | 'sram' | 'riva' | 'gesture';
+
+export type ProjectCategory = 'ALL' | 'VLSI & ANALOG' | 'RTL & VERIFICATION' | 'EDGE AI & FPGA';
+
+export interface Project {
+  id: ProjectArtId;
+  number: string;
+  seasonTag: string;
+  title: string;
+  shortTitle: string;
+  category: Exclude<ProjectCategory, 'ALL'>;
+  domain: string;
+  status?: string;
+  accent: string;
+  accentAlt: string;
+  hardwareOrNode: string;
+  tags: string[];
+  summary: string;
+  overview: string;
+  problem: string;
+  objective: string;
+  architecture: string;
+  archFlow: string[];
+  methodology: string;
+  technologies: string[];
+  results: string;
+  highlight?: string;
+  repo?: string;
+}
 
 const g = `${me.github}/`;
 
-export type ProjectCategory = 'VLSI & Analog' | 'RTL & Verification' | 'Edge AI & FPGA';
-
-export interface ProjectMetric {
-  label: string;
-  value: string;
-}
-
-export interface Project {
-  id: string;
-  name: string;
-  category: ProjectCategory;
-  domain: string;
-  headlineMetric: string;
-  stack: string;
-  tags: string[];
-  status?: string;
-  repo?: string;
-  repoNote?: string;
-  summary: string;
-  problem: string;
-  goal: string;
-  arch: string;
-  archSteps: string[];
-  method: string;
-  result: string;
-  metrics: ProjectMetric[];
-}
-
-export const quickStats = [
-  { label: 'B.E. ECE CGPA', value: '8.34', sub: 'CIT Chennai · 2024–2028' },
-  { label: 'Internships', value: '3', sub: 'IIITDM, Synopsys CoE, Phoenix' },
-  { label: 'Hardware Projects', value: '6', sub: 'VLSI, Analog, RTL & FPGA' },
-  { label: 'Coding Problems', value: '1,035+', sub: 'Skillrack 800+ · LeetCode 235+' },
-];
-
 export const projects: Project[] = [
   {
-    id: 'snn-traffic-monitor',
-    name: 'SNN Traffic Violation Monitoring',
-    category: 'Edge AI & FPGA',
-    domain: 'Edge AI · Neuromorphic Computing · FPGA',
-    headlineMetric: '0 DSPs · 18.08 µs RTL latency',
-    stack: 'Microchip PolarFire SoC (MPFS250T), Verilog HDL, PyTorch, YOLOv8n',
-    tags: ['PolarFire SoC', 'Verilog HDL', 'Q4.4 SNN', 'TTFS Encoding'],
+    id: 'snn',
+    number: '01',
+    seasonTag: 'EDGE AI ORIGINAL',
+    title: 'SNN-Based Traffic Violation Monitoring',
+    shortTitle: 'SNN Traffic Monitor',
+    category: 'EDGE AI & FPGA',
+    domain: 'Edge AI / Neuromorphic Computing / FPGA',
+    accent: '#38BDF8',
+    accentAlt: '#6366F1',
+    hardwareOrNode: 'Microchip PolarFire SoC Icicle Kit',
+    tags: ['PolarFire SoC', 'SNN', 'Verilog HDL', 'Edge AI'],
+    summary:
+      'Developed an SNN-based traffic violation monitoring system targeting the Microchip PolarFire SoC Icicle Kit, focusing on hardware-oriented deployment of spiking neural network workloads for edge inference.',
+    overview:
+      'A neuromorphic edge computing pipeline combining candidate detection with a quantized Leaky Integrate-and-Fire (LIF) spiking neural network targeting Microchip PolarFire SoC FPGA hardware.',
+    problem:
+      'Monitoring traffic violations at the edge demands low-latency inference under strict power, compute, and memory-bandwidth budgets on resource-constrained hardware.',
+    objective:
+      'Architect a hardware-oriented deployment flow for spiking neural network workloads targeting the Microchip PolarFire SoC Icicle Kit.',
+    architecture:
+      'Candidate extraction → ROI preprocessing → spike encoding → quantized LIF SNN core mapped to on-chip FPGA fabric/memory → violation assertion output.',
+    archFlow: ['Input Frame', 'Candidate ROI', 'Spike Encoding', 'LIF SNN Core', 'GPIO Alert'],
+    methodology:
+      'Co-designed software quantization and hardware-oriented SNN execution targeting PolarFire SoC resources and deterministic cycle behaviour.',
+    technologies: ['Microchip PolarFire SoC Icicle Kit', 'Spiking Neural Networks', 'Verilog HDL', 'PyTorch'],
+    results:
+      'Hardware-oriented edge inference architecture documented with RTL accelerator design and verification artifacts in the repository.',
     repo: `${g}AO-SNN-Traffic-Violation-Monitor`,
-    summary:
-      'Hybrid YOLOv8n + quantized Q4.4 Leaky Integrate-and-Fire (LIF) spiking neural network accelerator in synthesizable Verilog targeting Microchip PolarFire SoC.',
-    problem:
-      'Running real-time traffic violation detection on HD frames at the edge incurs high memory bandwidth, heavy DSP usage, and non-deterministic latency on constrained platforms.',
-    goal:
-      'Design a deterministic, zero-DSP neuromorphic inference accelerator mapped to on-chip FPGA memory for resource-constrained edge deployment.',
-    arch:
-      'YOLOv8n candidate extraction → ROI preprocessing (CLAHE + DoG) → Time-To-First-Spike (TTFS) encoding → Verilog LIF SNN accelerator (Q4.4 weights, Q8.8 membrane accumulators) → violation GPIO alarm.',
-    archSteps: ['YOLOv8n ROI', 'CLAHE + DoG', 'TTFS Encoding', 'Verilog LIF Core', 'GPIO Alarm'],
-    method:
-      'Replaced multiplications with event-driven spike additions and shift-add leak dynamics (α = 0.75 = (V >> 1) + (V >> 2)). Mapped synaptic weights entirely into on-chip LSRAM.',
-    result:
-      'Cycle-accurate RTL simulation achieves 1,808 cycles (18.08 µs @ 100 MHz), 0/784 DSP blocks, 173/252 LSRAM blocks (68.7%), 17/17 verification tests passing, and 8/8 bit-accurate PyTorch-vs-RTL agreement (per repository documentation).',
-    metrics: [
-      { label: 'RTL Latency', value: '1,808 cyc (18.08 µs)' },
-      { label: 'DSP Blocks', value: '0 / 784 (0%)' },
-      { label: 'LSRAM Usage', value: '173 / 252 (68.7%)' },
-      { label: 'PyTorch vs RTL', value: '8 / 8 bit-accurate' },
-    ],
   },
   {
-    id: 'cmos-cdc',
-    name: 'Capacitance-to-Digital Converter (CDC)',
-    category: 'VLSI & Analog',
-    domain: 'Analog & Mixed-Signal VLSI · 180 nm CMOS',
-    headlineMetric: '1.7–2.9 aF RMS · ~50 dB SNDR',
-    stack: '180 nm CMOS, Cadence Virtuoso, Spectre',
-    tags: ['180 nm CMOS', 'Cadence Virtuoso', 'Spectre', 'Switched-Capacitor'],
+    id: 'cdc',
+    number: '02',
+    seasonTag: 'ANALOG CMOS ORIGINAL',
+    title: 'Capacitance-to-Digital Converter',
+    shortTitle: '180 nm CMOS CDC',
+    category: 'VLSI & ANALOG',
+    domain: 'Analog and Mixed-Signal VLSI',
+    accent: '#38BDF8',
+    accentAlt: '#0EA5E9',
+    hardwareOrNode: '180 nm CMOS · Cadence Virtuoso & Spectre',
+    tags: ['180 nm CMOS', 'Virtuoso', 'Spectre', 'Mixed-Signal'],
+    highlight: '6% measured noise reduction',
+    summary:
+      'Designed a CMOS CDC analog front-end using Cadence Virtuoso and Spectre. Conducted transistor-level simulations, device sizing and parasitic analysis.',
+    overview:
+      'A switched-capacitor, time-encoded capacitance-to-digital converter analog front-end developed in 180 nm CMOS for capacitive MEMS microphone and sensor readout.',
+    problem:
+      'High-sensitivity capacitive sensor readout circuits are vulnerable to noise, parasitics, and high-voltage biasing complexity that limit compact CMOS integration.',
+    objective:
+      'Design a 180 nm CMOS CDC analog front-end and optimize transistor sizing and parasitics to reduce noise.',
+    architecture:
+      'Switched-capacitor feedback loop around a ring oscillator embedding the sensing capacitor, followed by divider and frequency-to-digital conversion stages.',
+    archFlow: ['Bias Reference', 'OTA & C_A', 'Ring Oscillator', 'SC Feedback', 'Digital Output'],
+    methodology:
+      'Executed transistor-level transient and AC simulations in Cadence Virtuoso and Spectre, iteratively tuning device sizing and analyzing parasitic contributions.',
+    technologies: ['180 nm CMOS', 'Cadence Virtuoso', 'Cadence Spectre', 'Switched-Capacitor Design'],
+    results:
+      'Achieved 6% measured noise reduction through device sizing and parasitic optimization (verified in Cadence Virtuoso / Spectre simulation during the Synopsys CoE internship).',
     repo: `${g}cdc-mems-microphone-readout`,
-    summary:
-      'Closed-loop, time-encoded switched-capacitor CDC analog front-end in 180 nm CMOS for bias-free MEMS microphone and microfluidic IDE sensor readout.',
-    problem:
-      'Conventional MEMS microphone readouts rely on high-voltage charge pumps (10–20 V) and giga-ohm biasing nodes that degrade CMOS scalability and noise performance.',
-    goal:
-      'Eliminate high-voltage biasing by embedding the sensing capacitor inside a switched-capacitor feedback loop around a ring oscillator, while lowering readout noise.',
-    arch:
-      'Bandgap Reference → 39 µA current source → integration capacitor & OTA → ring oscillator → Schmitt trigger → SC feedback network with C_sensor (2.575 pF) → ÷2 divider → F2D digital code.',
-    archSteps: ['BGR & I_BIAS', 'OTA + C_A', 'Ring Oscillator', 'SC Feedback', '÷2 & F2D'],
-    method:
-      'Transistor-level schematic capture, device sizing, transient and AC noise analysis (300 Hz–6.8 kHz), and parasitic optimization in Cadence Virtuoso and Spectre.',
-    result:
-      'Cadence Spectre simulation reports 6% noise reduction (from sizing/parasitic optimization during Synopsys CoE internship), 1.7–2.9 aF RMS capacitance noise, ~50 dB peak SNDR, 0.025 mm² active area, and 1,343 µW power at 16.6 MHz. Note: simulation results — not fabricated silicon.',
-    metrics: [
-      { label: 'Process / Area', value: '180 nm · 0.025 mm²' },
-      { label: 'Cap. Noise (RMS)', value: '1.7 – 2.9 aF' },
-      { label: 'Peak SNDR', value: '~50 dB (sim)' },
-      { label: 'Power / I_BIAS', value: '1,343 µW · 39 µA' },
-    ],
   },
   {
-    id: 'cmos-pll',
-    name: 'CMOS Integer-N PLL (~5 GHz)',
-    category: 'VLSI & Analog',
-    domain: 'Analog & Mixed-Signal IC · 90 nm CMOS',
-    headlineMetric: '~4.81 GHz · ÷48 TSPC',
-    stack: '90 nm CMOS (GPDK090), Cadence Virtuoso, Spectre',
-    tags: ['90 nm CMOS', 'GPDK090', 'TSPC Divider', 'Ring VCO'],
+    id: 'pll',
+    number: '03',
+    seasonTag: 'MIXED-SIGNAL ORIGINAL',
+    title: 'CMOS Integer-N PLL',
+    shortTitle: 'CMOS Integer-N PLL',
+    category: 'VLSI & ANALOG',
+    domain: 'Analog and Mixed-Signal IC Design',
+    accent: '#6366F1',
+    accentAlt: '#38BDF8',
+    hardwareOrNode: 'Cadence Virtuoso & Spectre · ~5 GHz Target',
+    tags: ['PLL', 'Virtuoso', 'Spectre', 'TSPC Divider'],
+    summary:
+      'Designed and verified a PLL architecture comprising a Phase Frequency Detector, Charge Pump, Loop Filter, VCO and Frequency Divider. Performed Spectre-based analysis of locking behaviour, phase noise and stability.',
+    overview:
+      'A transistor-level integer-N phase-locked loop designed block by block and integrated in closed-loop Cadence Spectre simulation.',
+    problem:
+      'GHz-range frequency synthesis requires reliable loop locking, controlled phase noise, minimal PFD dead zone, and high-speed feedback division.',
+    objective:
+      'Design, characterize, and verify every sub-block of an integer-N PLL and evaluate closed-loop locking and stability.',
+    architecture:
+      'Phase Frequency Detector (PFD) → Charge Pump → passive Loop Filter → Voltage-Controlled Oscillator (VCO) → feedback Frequency Divider closing the loop.',
+    archFlow: ['PFD', 'Charge Pump', 'Loop Filter', 'Ring VCO', '÷N Divider'],
+    methodology:
+      'Individual block verification followed by closed-loop Spectre transient and parametric analysis of locking behaviour, phase noise, and stability.',
+    technologies: ['Cadence Virtuoso', 'Cadence Spectre', 'CMOS Analog IC', 'Ring VCO', 'Frequency Divider'],
+    results:
+      'Complete PLL block hierarchy designed and verified in Spectre simulation; full waveforms and schematics are maintained in the repository.',
     repo: `${g}pll-5ghz-cmos-integer-n`,
-    summary:
-      'Transistor-level integer-N phase-locked loop in 90 nm CMOS (GPDK090) targeting ~5 GHz output from a 100 MHz reference using a ÷48 TSPC feedback divider.',
-    problem:
-      'Co-designing a GHz-range integer-N PLL in nanometer CMOS requires minimizing PFD dead zone, keeping the ring VCO tuning linear, stabilizing loop dynamics, and dividing GHz clocks reliably.',
-    goal:
-      'Design and verify each PLL sub-block at the transistor level and demonstrate closed-loop transient locking in Cadence Spectre.',
-    arch:
-      'PFD (2× NOR DFF + AND reset) → charge pump (Icp = 100 µA) → 2nd-order passive RC loop filter (R = 57.45 kΩ, C1 = 164 pF, C2 = 116 fF) → 5-stage current-starved ring VCO (26 transistors) → ÷48 divider (6× TSPC DFF + AND chain).',
-    archSteps: ['PFD (100 MHz)', 'Charge Pump', 'Passive LPF', '5-Stage Ring VCO', '÷48 TSPC Divider'],
-    method:
-      'Individual block characterization and closed-loop transient/parametric Spectre simulations across locking behaviour, phase noise, and stability.',
-    result:
-      'VCO tunes across ~4.795–4.849 GHz (~4.814 GHz output) against a 100 MHz reference via ÷48 feedback. Verified block-by-block and in closed-loop simulation.',
-    metrics: [
-      { label: 'Process Node', value: '90 nm (GPDK090)' },
-      { label: 'VCO Range', value: '4.795 – 4.849 GHz' },
-      { label: 'Ref / Feedback', value: '100 MHz · ÷48 TSPC' },
-      { label: 'Charge Pump', value: 'Icp = 100 µA' },
-    ],
   },
   {
-    id: 'finfet-sram',
-    name: '6T FinFET SRAM Cell Area Scaling',
-    category: 'VLSI & Analog',
-    domain: 'Memory Circuits · 22 nm FinFET Layout',
-    headlineMetric: '−18.00% cell area',
-    stack: 'Synopsys Custom Compiler, KLayout, Coventor SEMulator3D',
+    id: 'sram',
+    number: '04',
+    seasonTag: 'MEMORY DESIGN ORIGINAL',
+    title: '6T SRAM Cell — 22 nm FinFET',
+    shortTitle: '22 nm FinFET SRAM',
+    category: 'VLSI & ANALOG',
+    domain: 'Memory Circuit Design',
+    accent: '#E50914',
+    accentAlt: '#6366F1',
+    hardwareOrNode: '22 nm FinFET · Custom Compiler, KLayout, SEMulator3D',
     tags: ['22 nm FinFET', '6T SRAM', 'KLayout', 'SEMulator3D'],
+    summary:
+      'Designed and analysed a 6T FinFET SRAM cell, investigating layout parameters and their impact on cell area.',
+    overview:
+      'A physical-design and area-scaling study of a 22 nm 6T FinFET SRAM bitcell examining how coordinated layout parameters impact cell footprint and manufacturability.',
+    problem:
+      'On-chip memory arrays account for a major share of die area; shrinking the bitcell demands preserving 6T topology, structural element counts, and 22 nm lithography rules.',
+    objective:
+      'Analyze a 6T FinFET SRAM bitcell across layout and virtual fabrication stages to evaluate cell area scaling.',
+    architecture:
+      'Standard 6T SRAM topology composed of two cross-coupled inverters (pull-up PMOS and pull-down NMOS) with two access transistors.',
+    archFlow: ['6T Topology', 'Layout Study', 'KLayout Inspection', 'SEMulator3D Check'],
+    methodology:
+      'Physical layout exploration in Synopsys Custom Compiler, dimensional verification in KLayout, and process-integration analysis in SEMulator3D.',
+    technologies: ['Synopsys Custom Compiler', 'KLayout', 'SEMulator3D', '22 nm FinFET', '6T SRAM'],
+    results:
+      'Systematic layout-parameter study documenting bitcell area trade-offs and structural preservation in the repository.',
     repo: `${g}6t-sram-finfet-area-scaling`,
-    summary:
-      'Coordinated lateral geometric compaction of a 22 nm 6T FinFET SRAM bitcell reducing footprint by 18.00% while preserving structural counts and virtual fabrication feasibility.',
-    problem:
-      'SRAM arrays dominate die area in modern SoCs; shrinking bitcell footprint lowers cost only if 6T topology, structural element counts, and 22 nm lithographic rules remain intact.',
-    goal:
-      'Establish a baseline GDS layout, target 15–20% area reduction via lateral compaction, and verify geometry and process integration.',
-    arch:
-      '6T SRAM topology (2 pull-up PMOS, 2 pull-down NMOS, 2 access NMOS) across layers up to M2 with 22 nm lithography constraints.',
-    archSteps: ['Baseline GDS', 'Lateral Compaction', 'KLayout Check', 'SEMulator3D Fab'],
-    method:
-      'Iterative GDS layout compaction followed by dimensional verification in KLayout and virtual fabrication feasibility checking in Coventor SEMulator3D.',
-    result:
-      'Reduced cell width from 1,368.0 nm to 1,121.76 nm (−18.00%) while preserving height at 584.0 nm — shrinking cell area from 798,912 nm² (0.799 µm²) to 655,107.84 nm² (0.655 µm²), keeping all 18 FIN, 36 GATE, and 36 ACTIVE shapes intact.',
-    metrics: [
-      { label: 'Area Change', value: '−18.00% (0.655 µm²)' },
-      { label: 'Width (X)', value: '1368 → 1121.76 nm' },
-      { label: 'Height (Y)', value: '584 nm (preserved)' },
-      { label: 'Shapes Intact', value: '18 FIN · 36 GATE' },
-    ],
   },
   {
-    id: 'riva-rtl',
-    name: 'RIVA — RTL Intelligent Verification Assistant',
-    category: 'RTL & Verification',
-    domain: 'AI-Assisted Hardware Verification · IEEE 1800 SV',
-    headlineMetric: 'In development · SV AST + Sim',
-    stack: 'SystemVerilog, Python, FastAPI, React 19, TypeScript, QuestaSim / Vivado / Icarus',
-    tags: ['SystemVerilog', 'Python / FastAPI', 'VCD Analysis', 'Linting'],
-    status: 'In development',
+    id: 'riva',
+    number: '05',
+    seasonTag: 'VERIFICATION ORIGINAL',
+    title: 'RIVA — RTL Intelligent Verification Assistant',
+    shortTitle: 'RIVA RTL Assistant',
+    category: 'RTL & VERIFICATION',
+    domain: 'RTL Verification / AI-Assisted Verification',
+    status: 'In Development',
+    accent: '#38BDF8',
+    accentAlt: '#E50914',
+    hardwareOrNode: 'SystemVerilog · Linting · Waveform Analysis',
+    tags: ['SystemVerilog', 'RTL Validation', 'Waveforms', 'Linting'],
+    summary:
+      'Developing an AI-assisted SystemVerilog verification framework integrating RTL validation, simulation, waveform analysis and linting to correlate RTL behaviour with specifications and support debugging.',
+    overview:
+      'An in-development verification framework uniting deterministic RTL checks, simulation feedback, and waveform evidence to accelerate specification-level debugging.',
+    problem:
+      'Tracing subtle hardware bugs from waveform transitions back to RTL lines and written specifications consumes significant verification effort.',
+    objective:
+      'Build an integrated SystemVerilog verification assistant that correlates RTL behaviour with design specifications to aid root-cause debugging.',
+    architecture:
+      'RTL source ingestion → static validation & linting → simulation execution → waveform analysis → specification correlation for interactive debugging.',
+    archFlow: ['SystemVerilog RTL', 'Lint & Validation', 'Simulation', 'Waveform Analysis', 'Spec Debug'],
+    methodology:
+      'Combining tool-derived diagnostic evidence with AI-assisted reasoning inside a single structured verification workflow.',
+    technologies: ['SystemVerilog', 'RTL Validation', 'Simulation', 'Waveform Analysis', 'Linting', 'Python'],
+    results:
+      'In active development — no final benchmark results claimed yet.',
     repo: `${g}AI_RTL_ASSISTANT`,
-    summary:
-      'SystemVerilog verification cockpit combining deterministic AST static/semantic linting, waveform analysis, specification correlation, and simulation-in-the-loop repair.',
-    problem:
-      'RTL debugging and verification consume a large share of digital design cycles, often requiring manual VCD waveform inspection to trace defects back to specifications.',
-    goal:
-      'Build a grounded AI-assisted verification workflow where deterministic AST diagnostics constrain automated suggestions and simulators validate every iteration.',
-    arch:
-      'Verilog/SystemVerilog input → IEEE 1800 AST static/semantic analyzer → grounded AI repair engine (Kiwi Assistant) → simulation-in-the-loop regression (QuestaSim / Vivado / Icarus Verilog) → React 19 + Monaco + VCD waveform UI.',
-    archSteps: ['SV Input', 'AST Linting', 'Grounded AI Fix', 'Sim Regression', 'VCD Cockpit'],
-    method:
-      'Combines deterministic linting (latch inference, width mismatch, incomplete FSMs, driver conflicts) with simulation logs and waveform context.',
-    result:
-      'Active development — no formal benchmark numbers claimed yet. Repository contains the full verification workflow architecture and interactive UI.',
-    metrics: [
-      { label: 'Standard', value: 'IEEE 1800 SV' },
-      { label: 'Backend', value: 'Python · FastAPI' },
-      { label: 'Simulators', value: 'Questa · Vivado · IVerilog' },
-      { label: 'Status', value: 'In development' },
-    ],
   },
   {
-    id: 'gesture-to-speech',
-    name: 'Offline Gesture-to-Speech System',
-    category: 'Edge AI & FPGA',
-    domain: 'FPGA · Embedded · Digital Design',
-    headlineMetric: 'Offline FPGA + FSM prototype',
-    stack: 'FPGA, Verilog HDL, FSM, Flex Sensors',
-    tags: ['FPGA', 'Verilog HDL', 'FSM Design', 'Flex Sensors'],
-    repoNote: 'Hardware prototype — no public repository linked',
+    id: 'gesture',
+    number: '06',
+    seasonTag: 'EMBEDDED FPGA ORIGINAL',
+    title: 'Gesture-to-Speech System',
+    shortTitle: 'Gesture-to-Speech FPGA',
+    category: 'EDGE AI & FPGA',
+    domain: 'FPGA / Embedded Systems',
+    accent: '#6366F1',
+    accentAlt: '#A855F7',
+    hardwareOrNode: 'FPGA · Flex Sensors · Verilog · FSM',
+    tags: ['FPGA', 'Verilog', 'FSM', 'Flex Sensors'],
     summary:
-      'Standalone, network-independent assistive system that captures hand gestures via flex sensors and maps them to speech output using a Verilog FSM on an FPGA.',
+      'Built an FPGA-based offline gesture-to-speech system using flex sensors, real-time signal processing and FSM-based gesture mapping.',
+    overview:
+      'A standalone assistive hardware prototype translating physical hand gestures into audible speech offline directly on FPGA logic.',
     problem:
-      'Assistive gesture-to-speech tools should operate reliably with low latency and zero dependence on cloud connectivity or external networks.',
-    goal:
-      'Implement deterministic, offline gesture recognition and speech output directly on FPGA hardware.',
-    arch:
-      'Flex sensor inputs → real-time signal conditioning → Verilog finite-state machine (FSM) gesture decoder → offline speech output stage.',
-    archSteps: ['Flex Sensors', 'Signal Conditioning', 'Verilog FSM', 'Speech Output'],
-    method:
-      'Digital RTL design in Verilog structured around deterministic finite-state machines for real-time gesture mapping.',
-    result:
-      'Built and demonstrated offline FPGA-based prototype.',
-    metrics: [
-      { label: 'Execution', value: '100% Offline' },
-      { label: 'Control Logic', value: 'Verilog FSM' },
-      { label: 'Input Sensing', value: 'Flex Sensors' },
-      { label: 'Platform', value: 'FPGA Hardware' },
-    ],
+      'Assistive communication devices must respond reliably in real time without depending on cloud connectivity or wireless infrastructure.',
+    objective:
+      'Implement deterministic, offline gesture detection and speech triggering using Verilog finite-state machines on an FPGA.',
+    architecture:
+      'Flex sensor inputs → real-time signal processing → FSM-based gesture mapping in Verilog → speech output interface.',
+    archFlow: ['Flex Sensors', 'Signal Processing', 'Verilog FSM', 'Speech Output'],
+    methodology:
+      'Digital RTL hardware design using finite-state machines to map real-time sensor patterns cleanly to speech output states.',
+    technologies: ['FPGA', 'Flex Sensors', 'Verilog', 'Finite State Machines (FSM)'],
+    results:
+      'Functional offline FPGA-based prototype built and demonstrated on hardware (no public repository published).',
   },
 ];
 
-export interface ExperienceItem {
+export interface EpisodeExperience {
+  episode: string;
+  company: string;
   role: string;
-  org: string;
+  location?: string;
   period: string;
-  focus: string;
-  highlights: string[];
+  domain: string;
+  summary: string;
+  details: string[];
+  tags: string[];
 }
 
-export const experience: ExperienceItem[] = [
+export const experiences: EpisodeExperience[] = [
   {
+    episode: 'EPISODE 03',
+    company: 'IIITDM KANCHEEPURAM',
     role: 'Research Intern',
-    org: 'IIITDM Kancheepuram',
-    period: 'May – June 2026',
-    focus: 'Edge AI Accelerators',
-    highlights: [
-      'Explored hardware-efficient AI accelerator architectures for resource-constrained edge devices.',
-      'Evaluated efficient edge inference architectures for deploying machine-learning workloads under strict compute and memory budgets.',
+    period: 'May 2026 – June 2026',
+    domain: 'Edge AI Accelerators',
+    summary:
+      'Explored AI accelerator architectures for edge devices, studying hardware-efficient approaches for deploying machine-learning workloads on resource-constrained platforms and evaluating efficient edge inference architectures.',
+    details: [
+      'Investigated hardware-efficient architectures tailored for edge AI deployment.',
+      'Evaluated inference architecture trade-offs across resource-constrained compute platforms.',
     ],
+    tags: ['AI Accelerators', 'Edge Inference', 'Hardware Architecture'],
   },
   {
+    episode: 'EPISODE 02',
+    company: 'SYNOPSYS CENTRE OF EXCELLENCE',
     role: 'Project Intern',
-    org: 'Synopsys Centre of Excellence, CIT',
-    period: 'October – November 2025',
-    focus: 'Analog / Mixed-Signal VLSI',
-    highlights: [
-      'Designed and simulated a 180 nm CMOS Capacitance-to-Digital Converter (CDC) using Cadence Virtuoso and Spectre.',
-      'Performed transistor-level transient and AC simulations, optimizing device sizing and parasitic effects to achieve a 6% noise reduction (in simulation).',
+    location: 'Chennai Institute of Technology',
+    period: 'October 2025 – November 2025',
+    domain: 'Analog & Mixed-Signal VLSI',
+    summary:
+      'Designed and simulated a 180 nm CMOS Capacitance-to-Digital Converter using Cadence Virtuoso and Spectre. Performed transistor-level transient and AC simulations, optimizing device sizing and parasitic effects to achieve a measured 6% noise reduction.',
+    details: [
+      'Designed a 180 nm CMOS CDC analog front-end in Cadence Virtuoso and Spectre.',
+      'Ran transistor-level transient and AC simulations, optimizing sizing and parasitics for a measured 6% noise reduction.',
     ],
+    tags: ['180 nm CMOS', 'Cadence Virtuoso', 'Spectre', 'CDC'],
   },
   {
+    episode: 'EPISODE 01',
+    company: 'PHOENIX SOFT TECH',
     role: 'Embedded Systems & MERN Intern',
-    org: 'Phoenix Soft Tech',
-    period: 'May – June 2025',
-    focus: 'Embedded & Full-Stack',
-    highlights: [
-      'Worked on microcontroller-based modules and peripheral interfacing, strengthening embedded systems fundamentals.',
-      'Gained practical exposure to MERN stack development alongside hardware interfacing workflows.',
+    period: 'May 2025 – June 2025',
+    domain: 'Embedded & Full-Stack',
+    summary:
+      'Worked on microcontroller-based modules and peripheral interfacing, gaining practical exposure to embedded systems fundamentals and MERN stack development.',
+    details: [
+      'Built and interfaced microcontroller-based hardware modules with external peripherals.',
+      'Gained foundational exposure to full-stack MERN development alongside embedded workflows.',
     ],
+    tags: ['Microcontrollers', 'Peripheral Interfacing', 'MERN Stack'],
   },
 ];
 
-export interface SkillGroup {
-  category: string;
+export interface SkillLibraryGroup {
+  id: string;
+  title: string;
+  subtitle: string;
   items: string[];
-  usedIn: string;
+  appliedIn: string;
 }
 
-export const skills: SkillGroup[] = [
+export const skillLibrary: SkillLibraryGroup[] = [
   {
-    category: 'VLSI & EDA Tools',
+    id: 'vlsi-eda',
+    title: 'VLSI & EDA',
+    subtitle: 'Full-custom analog, layout, parasitic & verification suites',
     items: [
       'Cadence Virtuoso',
       'Spectre',
@@ -287,41 +346,45 @@ export const skills: SkillGroup[] = [
       'Quantus',
       'Synopsys Custom Compiler',
       'HSPICE',
-      'ICC / ICC2',
+      'ICC/ICC2',
       'StarRC',
       'VCS',
       'Verdi',
       'Xcelium',
-      'KLayout',
-      'SEMulator3D',
     ],
-    usedIn: 'CDC & PLL (Virtuoso, Spectre), 22 nm FinFET SRAM (Custom Compiler, KLayout, SEMulator3D)',
+    appliedIn: 'CMOS CDC, Integer-N PLL, 22 nm FinFET 6T SRAM cell',
   },
   {
-    category: 'HDL & Digital Design',
+    id: 'hdl-digital',
+    title: 'HDL & Digital Design',
+    subtitle: 'RTL architecture, verification flows & transistor logic',
     items: [
       'Verilog',
       'SystemVerilog',
       'RTL Design',
       'Functional Verification',
       'CMOS Design',
-      'Finite State Machines (FSM)',
+      'FSM',
     ],
-    usedIn: 'RIVA (SystemVerilog), SNN LIF Core & Gesture-to-Speech (Verilog, FSM)',
+    appliedIn: 'RIVA verification assistant, SNN LIF hardware, Gesture-to-Speech FSM',
   },
   {
-    category: 'Embedded & FPGA',
+    id: 'embedded-fpga',
+    title: 'Embedded & FPGA',
+    subtitle: 'SoC FPGA deployment, sensors & microcontroller interfacing',
     items: [
       'Microchip PolarFire SoC',
-      'Xilinx Vivado',
       'Arduino',
       'ESP32',
+      'Xilinx Vivado',
       'Microcontroller Interfacing',
     ],
-    usedIn: 'SNN Traffic Monitor (PolarFire SoC), Phoenix Soft Tech internship (interfacing)',
+    appliedIn: 'Traffic violation SNN monitoring, Phoenix Soft Tech internship',
   },
   {
-    category: 'Programming & AI',
+    id: 'programming-ai',
+    title: 'Programming & AI',
+    subtitle: 'Systems programming, ML workflows & neuromorphic computing',
     items: [
       'C',
       'C++',
@@ -331,59 +394,101 @@ export const skills: SkillGroup[] = [
       'Spiking Neural Networks',
       'AI-Assisted Verification',
     ],
-    usedIn: 'SNN Traffic Monitor (PyTorch, Q4.4 SNN), RIVA (Python, AST analysis)',
+    appliedIn: 'SNN Traffic Monitor, RIVA framework, problem solving',
   },
 ];
 
-export const problemSolving = [
-  { platform: 'Skillrack', value: '800+', detail: 'Problems solved' },
-  { platform: 'LeetCode', value: '235+', detail: 'Contest rating: 1,449' },
-];
+export const researchFeature = {
+  status: 'MANUSCRIPT IN PREPARATION',
+  journal: 'Measurement (Elsevier)',
+  title:
+    'Provenance-Aware Evidence Reconstruction and Parameter Identifiability in a Switched-Capacitor Time-Encoded CDC',
+  description:
+    'Developing a research study combining archived Cadence simulation evidence, analytical charge-balance modelling and parameter identifiability analysis.',
+  pillars: [
+    {
+      label: 'Evidence Layer',
+      value: 'Archived Cadence Simulation Evidence',
+    },
+    {
+      label: 'Analytical Model',
+      value: 'Charge-Balance Formulation',
+    },
+    {
+      label: 'Core Inquiry',
+      value: 'Parameter Identifiability Analysis',
+    },
+  ],
+};
 
-export const achievements = [
-  { title: 'ZECKATHON 2026', badge: 'Top 10', detail: 'Secured a Top 10 position.' },
+export interface AwardItem {
+  code: string;
+  event: string;
+  distinction: string;
+  detail: string;
+}
+
+export const awards: AwardItem[] = [
   {
-    title: 'Central India Hackathon',
-    badge: 'Top 7 / 100+ Teams',
-    detail: 'Developed an SDG-3 aligned air-quality monitoring solution.',
+    code: 'AWARD 01',
+    event: 'ZECKATHON 2026',
+    distinction: 'TOP 10',
+    detail: 'Secured a Top 10 finish among competing engineering teams.',
   },
-  { title: 'HackWithAditya', badge: 'Finalist', detail: 'Selected among competition finalists.' },
-  { title: 'Atomberg 2026', badge: 'Finalist', detail: 'Selected among competition finalists.' },
   {
-    title: 'DVCon 2026',
-    badge: 'Contributor',
+    code: 'AWARD 02',
+    event: 'CENTRAL INDIA HACKATHON',
+    distinction: 'TOP 7 / 100+ TEAMS',
+    detail: 'Placed Top 7 among 100+ teams with an SDG-3 aligned air-quality monitoring solution.',
+  },
+  {
+    code: 'AWARD 03',
+    event: 'HACKWITHADITYA',
+    distinction: 'FINALIST',
+    detail: 'Advanced to the finalist stage.',
+  },
+  {
+    code: 'AWARD 04',
+    event: 'ATOMBERG 2026',
+    distinction: 'FINALIST',
+    detail: 'Selected as a finalist.',
+  },
+  {
+    code: 'AWARD 05',
+    event: 'DVCON 2026',
+    distinction: 'CONTRIBUTOR',
     detail: 'Contributed to AI-assisted hardware verification and intelligent design analysis.',
   },
 ];
 
-export const education = [
+export const educationList = [
   {
-    institution: 'Chennai Institute of Technology, Chennai',
-    degree: 'B.E. Electronics and Communication Engineering',
-    period: '2024 – 2028',
-    score: 'CGPA: 8.34',
+    school: 'Chennai Institute of Technology',
+    program: 'B.E. Electronics and Communication Engineering',
+    period: '2024–2028',
+    metric: 'CGPA: 8.34',
   },
   {
-    institution: 'Mahatma Montessori Higher Secondary School, Alagarkoil',
-    degree: 'Higher Secondary (HSC) & Secondary (SSLC)',
-    period: '2021 – 2023',
-    score: 'HSC: 93% (2023) · SSLC: 95.5% (2021)',
+    school: 'Mahatma Montessori Higher Secondary School, Alagarkoil',
+    program: 'Higher Secondary & Secondary Education',
+    period: '2021–2023',
+    metric: 'HSC: 93% · SSLC: 95.5%',
   },
 ];
 
-export interface Certification {
-  title: string;
-  issuer: string;
-  score?: string;
-}
+export const certifications = [
+  { name: 'VLSI for Beginners', issuer: 'VLSI Coursework' },
+  { name: 'VLSI Design', issuer: 'Internshala' },
+  { name: 'System Design through Verilog', issuer: 'NPTEL', score: '73%' },
+  { name: 'Verilog HDL', issuer: 'Udemy' },
+  { name: 'Introduction to IoT', issuer: 'Cisco' },
+  { name: 'Industrial IoT', issuer: 'Cisco', score: '74%' },
+  { name: 'Sensors and Actuators', issuer: 'NPTEL', score: '64%' },
+  { name: 'Generative AI for Computer Vision', issuer: 'Certification', score: '95%' },
+];
 
-export const certs: Certification[] = [
-  { title: 'VLSI for Beginners', issuer: 'VLSI Program' },
-  { title: 'VLSI Design', issuer: 'Internshala' },
-  { title: 'System Design through Verilog', issuer: 'NPTEL', score: '73%' },
-  { title: 'Verilog HDL', issuer: 'Udemy' },
-  { title: 'Introduction to IoT', issuer: 'Cisco' },
-  { title: 'Industrial IoT', issuer: 'Cisco', score: '74%' },
-  { title: 'Sensors and Actuators', issuer: 'NPTEL', score: '64%' },
-  { title: 'Generative AI for Computer Vision', issuer: 'Certification', score: '95%' },
+export const developerStats = [
+  { platform: 'SKILLRACK', value: '800+', label: 'Problems Solved' },
+  { platform: 'LEETCODE', value: '235+', label: 'Problems Solved' },
+  { platform: 'LEETCODE RATING', value: '1,449', label: 'Contest Rating' },
 ];
