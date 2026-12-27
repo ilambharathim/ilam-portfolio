@@ -1,25 +1,22 @@
 export const me = {
-  fullName: 'Ilam Bharathi M',
+  fullName: 'ILAM BHARATHI M',
   displayFirst: 'ILAM',
   displayLast: 'BHARATHI.',
   seriesLabel: 'THE ENGINEERING SERIES',
   initials: 'IB',
   tagline: 'ENGINEERING BEYOND SILICON.',
-  secondaryTagline:
-    'Building at the intersection of semiconductor design, intelligent hardware and next-generation computing.',
+  heroSubtitle: 'Electronics & Communication Engineering',
   heroDescription:
-    "I'm an ECE student exploring semiconductor design, hardware verification, embedded systems and intelligent computing. I enjoy turning engineering concepts into practical hardware-oriented solutions.",
-  positioning:
-    'Electronics and Communication Engineering Student | VLSI | Semiconductor Design | RTL Verification | Embedded Systems | Edge AI',
+    'Exploring the intersection of semiconductor design, intelligent hardware and next-generation computing.',
   institution: 'CHENNAI INSTITUTE OF TECHNOLOGY',
-  degree: 'B.E. ELECTRONICS AND COMMUNICATION ENGINEERING',
+  degree: 'B.E. ECE',
+  fullDegree: 'B.E. Electronics and Communication Engineering',
   cgpa: '8.34',
   batch: '2024–2028',
-  availability: 'OPEN TO INTERNSHIP OPPORTUNITIES',
-  location: 'Chennai, Tamil Nadu, India',
+  location: 'Chennai, India',
   email: 'ilambharathim.ece2024@citchennai.net',
   phone: '+919360239718',
-  phoneDisplay: '+91 93602 39718',
+  phoneDisplay: '+91 9360239718',
   linkedin: 'https://www.linkedin.com/in/ilam-bharathi/',
   github: 'https://github.com/ilambharathim',
   resume: './assets/Ilambharathi_Resume.pdf',
@@ -31,464 +28,670 @@ export const me = {
 
 export const heroTags = [
   'VLSI DESIGN',
-  'CMOS CIRCUITS',
+  'SEMICONDUCTOR ENGINEERING',
   'RTL VERIFICATION',
   'EMBEDDED SYSTEMS',
   'EDGE AI',
 ];
 
-export const aboutParagraphs = [
-  'I am Ilam Bharathi M, an Electronics and Communication Engineering student at Chennai Institute of Technology. My interests lie in VLSI design, semiconductor engineering, RTL verification and embedded intelligence.',
-  'Through internships, research and engineering projects, I have explored transistor-level CMOS design, FPGA-based systems, digital verification and hardware-efficient AI architectures.',
-  'I am particularly interested in understanding how efficient hardware architectures can enable the next generation of intelligent computing.',
-];
-
-export const compactProfile = [
-  { label: 'Institution', value: 'Chennai Institute of Technology' },
-  { label: 'Program', value: 'B.E. ECE (2024–2028)' },
-  { label: 'Academic Standing', value: 'CGPA 8.34' },
-  { label: 'Core Focus', value: 'VLSI · RTL · Embedded · Edge AI' },
-  { label: 'Location', value: 'Chennai, Tamil Nadu, India' },
-  { label: 'Status', value: 'Open to Internships' },
-];
-
-export type ProjectArtId = 'snn' | 'cdc' | 'pll' | 'sram' | 'riva' | 'gesture';
-
-export type ProjectCategory = 'ALL' | 'VLSI & ANALOG' | 'RTL & VERIFICATION' | 'EDGE AI & FPGA';
-
-export interface Project {
-  id: ProjectArtId;
-  number: string;
-  seasonTag: string;
+export interface EngineeringDomain {
+  code: string;
+  id: string;
   title: string;
   shortTitle: string;
+  involves: string;
+  interests: string;
+  tools: string[];
+  projects: string[];
+  exposure: string;
+}
+
+export const engineeringDomains: EngineeringDomain[] = [
+  {
+    code: '01',
+    id: 'analog-vlsi',
+    title: 'ANALOG & MIXED-SIGNAL VLSI',
+    shortTitle: 'Analog & Mixed-Signal',
+    involves:
+      'Transistor-level schematic design, biasing, noise analysis, parasitic extraction, and layout compaction in nanometer CMOS and FinFET technologies.',
+    interests:
+      'Switched-capacitor sensor front-ends, time-encoded capacitance-to-digital conversion, and bitcell area scaling.',
+    tools: ['Cadence Virtuoso', 'Spectre', 'Assura', 'Quantus', 'Custom Compiler', 'KLayout', 'SEMulator3D'],
+    projects: ['180 nm CMOS CDC (Synopsys CoE)', '22 nm 6T FinFET SRAM Cell'],
+    exposure:
+      'Designed and simulated a 180 nm CMOS CDC during my Project Internship at Synopsys Centre of Excellence, CIT, investigating device sizing and parasitics.',
+  },
+  {
+    code: '02',
+    id: 'digital-rtl',
+    title: 'DIGITAL DESIGN & VERIFICATION',
+    shortTitle: 'Digital & RTL Verification',
+    involves:
+      'Synthesizable RTL architecture, finite-state machines, SystemVerilog linting, simulation regression, and waveform-driven root-cause debugging.',
+    interests:
+      'Correlating RTL behaviour directly with hardware specifications and building deterministic verification workflows.',
+    tools: ['Verilog', 'SystemVerilog', 'VHDL', 'Xcelium', 'VCS', 'Verdi'],
+    projects: ['RIVA — RTL Intelligent Verification Assistant', 'Gesture-to-Speech System'],
+    exposure:
+      'Developing RIVA to integrate RTL validation, simulation, waveform analysis, and linting; contributed to AI-assisted hardware verification at DVCon 2026.',
+  },
+  {
+    code: '03',
+    id: 'fpga-embedded',
+    title: 'FPGA & EMBEDDED SYSTEMS',
+    shortTitle: 'FPGA & Embedded',
+    involves:
+      'Board-level sensor interfacing, real-time signal conditioning, microcontroller firmware, and deterministic FPGA hardware synthesis.',
+    interests:
+      'Offline assistive hardware, field-deployable environmental sensor nodes, and hardware-software co-design on SoC FPGAs.',
+    tools: ['Microchip PolarFire SoC', 'Xilinx Vivado Design Suite', 'ESP32', 'Arduino'],
+    projects: ['AquaSentry (ESP32 Node)', 'SNN-Based Object Detection', 'Gesture-to-Speech System'],
+    exposure:
+      'Built microcontroller peripheral modules at Phoenix Soft Tech and deployed offline Verilog FSM logic on FPGA hardware.',
+  },
+  {
+    code: '04',
+    id: 'edge-ai',
+    title: 'INTELLIGENT EDGE COMPUTING',
+    shortTitle: 'Intelligent Edge AI',
+    involves:
+      'Adapting neural and neuromorphic workloads for strict power, memory, and latency constraints on edge hardware accelerators.',
+    interests:
+      'Event-driven Spiking Neural Networks (SNNs), hardware-oriented inference, and edge AI accelerator architectures.',
+    tools: ['Python', 'Spiking Neural Networks', 'PolarFire SoC Icicle Kit', 'Verilog'],
+    projects: ['SNN-Based Object Detection', 'IIITDM Kancheepuram Research Internship'],
+    exposure:
+      'Research Intern at IIITDM Kancheepuram exploring AI accelerator architectures for resource-constrained edge platforms.',
+  },
+  {
+    code: '05',
+    id: 'software-systems',
+    title: 'SOFTWARE & SYSTEM INTEGRATION',
+    shortTitle: 'Software & Systems',
+    involves:
+      'Connecting physical sensors and analytics engines into reliable end-to-end applications with structured APIs, retrieval pipelines, and role-checked workflows.',
+    interests:
+      'Spatio-temporal outbreak analytics, multilingual RAG pipelines, and full-stack engineering tools.',
+    tools: ['Python', 'C', 'C++', 'React', 'FastAPI', 'Firebase', 'ST-DBSCAN'],
+    projects: ['AquaSentry', 'Multilingual RAG Chatbot', 'RIVA'],
+    exposure:
+      'Engineered multi-layer cloud-to-edge system flows in AquaSentry and retrieval-grounded multilingual Q&A pipelines.',
+  },
+];
+
+export type ProjectId = 'aquasentry' | 'rag' | 'snn' | 'riva' | 'sram' | 'gesture';
+
+export type ProjectCategory =
+  | 'ALL'
+  | 'EMBEDDED & EDGE AI'
+  | 'VLSI & SEMICONDUCTOR'
+  | 'RTL & VERIFICATION'
+  | 'AI & SOFTWARE SYSTEMS';
+
+export interface ArchLayer {
+  code: string;
+  title: string;
+  subtitle: string;
+  bullets: string[];
+}
+
+export interface ProjectDocumentaryData {
+  id: ProjectId;
+  letter: string;
+  number: string;
   category: Exclude<ProjectCategory, 'ALL'>;
-  domain: string;
-  status?: string;
-  accent: string;
-  accentAlt: string;
+  domainLabel: string;
+  title: string;
+  subtitle: string;
+  status: 'Completed' | 'In Development' | 'Ongoing Evaluation' | 'Prototype Built';
   hardwareOrNode: string;
   tags: string[];
   summary: string;
-  overview: string;
-  problem: string;
-  objective: string;
-  architecture: string;
-  archFlow: string[];
-  methodology: string;
-  technologies: string[];
-  results: string;
-  highlight?: string;
+  // 8 Documentary Scenes
+  scene01Subtitle: string;
+  scene02Problem: string;
+  scene02Limitations: string;
+  scene03Objective: string;
+  scene04Pipeline: string[];
+  scene04Layers?: ArchLayer[];
+  scene05Implementation: string[];
+  scene06Stack: { group: string; items: string[] }[];
+  scene07Outcomes: string[];
+  scene07Limitations: string[];
   repo?: string;
+  liveUrl?: string;
 }
 
-const g = `${me.github}/`;
-
-export const projects: Project[] = [
+export const projects: ProjectDocumentaryData[] = [
+  {
+    id: 'aquasentry',
+    letter: 'A',
+    number: '01',
+    category: 'EMBEDDED & EDGE AI',
+    domainLabel: 'IoT · Embedded Sensing · Geospatial Analytics',
+    title: 'AQUASENTRY',
+    subtitle: 'AI-Powered Aquaculture Outbreak Intelligence and Early-Warning Network',
+    status: 'Completed',
+    hardwareOrNode: 'ESP32 Sensor Node · Firebase · Python ST-DBSCAN · React PWA',
+    tags: ['ESP32', 'ST-DBSCAN', 'Firebase', 'React PWA', 'GeoPandas'],
+    summary:
+      'Integrated aquaculture monitoring and outbreak intelligence platform connecting a farmer PWA, ESP32 water-quality sensing, spatio-temporal outbreak detection, and a fisheries investigator workflow.',
+    scene01Subtitle:
+      'Connecting pond-side ESP32 water-quality telemetry, multilingual farmer reporting, and spatio-temporal outbreak detection into one early-warning network.',
+    scene02Problem:
+      'Aquaculture disease outbreaks spread rapidly across neighbouring ponds when abnormal mortality, feeding drops, and water-quality shifts are reported late or remain isolated on paper.',
+    scene02Limitations:
+      'Fragmented manual reporting, lack of offline-capable multilingual field tools, and no automated spatial-temporal clustering across nearby farms delay veterinary investigation.',
+    scene03Objective:
+      'Connect farmer field reporting, 60-second ESP32 water-quality sensing, ST-DBSCAN spatio-temporal outbreak detection, and a role-protected investigator console.',
+    scene04Pipeline: [
+      'ESP32 SENSOR NODE',
+      'FIREBASE INGESTION',
+      'FARM DATA',
+      'OUTBREAK ANALYTICS',
+      'PRIORITY CLUSTERS',
+      'INVESTIGATOR CONSOLE',
+      'FARMER ADVISORIES',
+    ],
+    scene04Layers: [
+      {
+        code: 'LAYER 01',
+        title: 'Farmer Reporting PWA',
+        subtitle: 'React Progressive Web App',
+        bullets: [
+          'Mortality, feeding-drop, and disease-sign reporting',
+          'Photo and voice notes with Telugu input support',
+          'IndexedDB offline reporting queue & water-quality trends',
+        ],
+      },
+      {
+        code: 'LAYER 02',
+        title: 'Water-Quality Monitoring',
+        subtitle: 'ESP32 Sensor Node (60s interval)',
+        bullets: [
+          'pH, DS18B20 temperature, and TDS sensing',
+          'Optional turbidity and dissolved oxygen channels',
+          'Documented sensor sampling interval: 60 seconds',
+        ],
+      },
+      {
+        code: 'LAYER 03',
+        title: 'Outbreak Intelligence',
+        subtitle: 'Python Analytics Service',
+        bullets: [
+          'ST-DBSCAN clustering via Scikit-learn, GeoPandas, and Pandas',
+          'Haversine spatial distance & temporal adjacency',
+          'Per-farm reporting baselines and late-report handling',
+        ],
+      },
+      {
+        code: 'LAYER 04',
+        title: 'Investigator Workflow',
+        subtitle: 'React + Leaflet Officer Console',
+        bullets: [
+          'Visit assignment, lab-result recording, and case closure',
+          'Priority-cluster mapping and CSV case-history export',
+          'Telugu advisories to registered farms within 5 km',
+        ],
+      },
+      {
+        code: 'LAYER 05',
+        title: 'Security & Data Management',
+        subtitle: 'Firebase Trust Boundary',
+        bullets: [
+          'Firebase Authentication with role-based access claims',
+          'Firestore, Firebase Storage, and Cloud Functions',
+          'Role-checked operations and admin audit logging',
+        ],
+      },
+    ],
+    scene05Implementation: [
+      'Farmer PWA defaults to a seeded simulation mode so workflows run cleanly without exposing personal farm data; Firebase Emulator / live Firebase mode supports real role-checked operations.',
+      'ESP32 firmware samples pH, DS18B20 temperature, and TDS every 60 seconds and posts telemetry to Firebase Cloud Functions.',
+      'Python FastAPI analytics service evaluates incoming reports against per-farm baselines and runs ST-DBSCAN across Haversine spatial distances and time windows.',
+      'Officers inspect priority clusters on a Leaflet map, assign field visits, log lab outcomes, and dispatch Telugu advisories to farms within 5 km.',
+    ],
+    scene06Stack: [
+      { group: 'Hardware Layer', items: ['ESP32', 'pH Sensor', 'DS18B20 Temp', 'TDS', 'Optional Turbidity / DO'] },
+      { group: 'Analytics', items: ['Python', 'FastAPI', 'ST-DBSCAN', 'Scikit-learn', 'GeoPandas', 'Pandas'] },
+      { group: 'Frontend & Cloud', items: ['React PWA', 'Leaflet', 'IndexedDB', 'Firebase Auth', 'Firestore', 'Cloud Functions'] },
+    ],
+    scene07Outcomes: [
+      'Repository documents full 5-layer architecture, role-checked Firebase boundary, offline queue, and ST-DBSCAN synthetic evaluation (98% synthetic held-out detection with 0% false alarms in repo test suite).',
+      'Deployed live web application and documented Docker Compose + Firebase Emulator test workflows.',
+    ],
+    scene07Limitations: [
+      'Simulated-data default mode: the live PWA defaults to seeded simulation data rather than live connected pond hardware.',
+      'Real-world aquaculture field validation and production outbreak prediction accuracy are not claimed beyond the repository’s synthetic evaluation suite.',
+    ],
+    repo: 'https://github.com/Jegapriyan07/AQUA-sentry-app',
+    liveUrl: 'https://aqua-sentry-app.vercel.app/',
+  },
+  {
+    id: 'rag',
+    letter: 'B',
+    number: '02',
+    category: 'AI & SOFTWARE SYSTEMS',
+    domainLabel: 'LLM Systems · Semantic Search · NLP',
+    title: 'MULTILINGUAL RAG CHATBOT',
+    subtitle: 'Multilingual Retrieval-Augmented Generation Chatbot',
+    status: 'Completed',
+    hardwareOrNode: 'LLMs · Vector Database · Semantic Retrieval · Multilingual NLP',
+    tags: ['RAG', 'LLMs', 'Semantic Search', 'Vector DB', 'Multilingual'],
+    summary:
+      'Developed a multilingual retrieval-augmented generation system for document-based question answering using large language models and semantic search.',
+    scene01Subtitle:
+      'Delivering context-aware, retrieval-grounded answers across languages by pairing document chunking and vector search with LLM synthesis.',
+    scene02Problem:
+      'Standalone language models hallucinate domain facts and struggle when users query technical or regional documents across multiple languages.',
+    scene02Limitations:
+      'Keyword-only search misses semantic intent across phrasing and language boundaries, while ungrounded generation cannot cite source passages.',
+    scene03Objective:
+      'Build a document-grounded question-answering pipeline combining preprocessing, embedding generation, vector retrieval, and multilingual response generation.',
+    scene04Pipeline: [
+      'DOCUMENT INGESTION',
+      'TEXT PREPROCESSING',
+      'CHUNKING',
+      'EMBEDDING GENERATION',
+      'VECTOR DATABASE',
+      'SEMANTIC RETRIEVAL',
+      'CONTEXT ASSEMBLY',
+      'LLM RESPONSE GENERATION',
+    ],
+    scene05Implementation: [
+      'Ingests source documents and normalizes raw text through structured preprocessing before splitting into semantically coherent chunks.',
+      'Generates dense vector embeddings for document chunks and stores them in a vector database for similarity lookup.',
+      'Matches incoming user queries via semantic retrieval, assembles top relevant context passages, and prompts an LLM to generate multilingual, grounded responses.',
+    ],
+    scene06Stack: [
+      { group: 'Retrieval Pipeline', items: ['Document Preprocessing', 'Text Chunking', 'Dense Embeddings', 'Vector Database'] },
+      { group: 'Generation & Language', items: ['Large Language Models (LLMs)', 'Semantic Search', 'Multilingual Response Generation', 'Python'] },
+    ],
+    scene07Outcomes: [
+      'Implemented end-to-end retrieval-grounded document Q&A supporting multilingual queries and context-aware answers.',
+    ],
+    scene07Limitations: [
+      'Specific benchmark accuracy scores, dataset sizes, and production deployment scale are not claimed as they were not formally benchmarked.',
+    ],
+  },
   {
     id: 'snn',
-    number: '01',
-    seasonTag: 'EDGE AI ORIGINAL',
-    title: 'SNN-Based Traffic Violation Monitoring',
-    shortTitle: 'SNN Traffic Monitor',
-    category: 'EDGE AI & FPGA',
-    domain: 'Edge AI / Neuromorphic Computing / FPGA',
-    accent: '#38BDF8',
-    accentAlt: '#6366F1',
-    hardwareOrNode: 'Microchip PolarFire SoC Icicle Kit',
-    tags: ['PolarFire SoC', 'SNN', 'Verilog HDL', 'Edge AI'],
-    summary:
-      'Developed an SNN-based traffic violation monitoring system targeting the Microchip PolarFire SoC Icicle Kit, focusing on hardware-oriented deployment of spiking neural network workloads for edge inference.',
-    overview:
-      'A neuromorphic edge computing pipeline combining candidate detection with a quantized Leaky Integrate-and-Fire (LIF) spiking neural network targeting Microchip PolarFire SoC FPGA hardware.',
-    problem:
-      'Monitoring traffic violations at the edge demands low-latency inference under strict power, compute, and memory-bandwidth budgets on resource-constrained hardware.',
-    objective:
-      'Architect a hardware-oriented deployment flow for spiking neural network workloads targeting the Microchip PolarFire SoC Icicle Kit.',
-    architecture:
-      'Candidate extraction → ROI preprocessing → spike encoding → quantized LIF SNN core mapped to on-chip FPGA fabric/memory → violation assertion output.',
-    archFlow: ['Input Frame', 'Candidate ROI', 'Spike Encoding', 'LIF SNN Core', 'GPIO Alert'],
-    methodology:
-      'Co-designed software quantization and hardware-oriented SNN execution targeting PolarFire SoC resources and deterministic cycle behaviour.',
-    technologies: ['Microchip PolarFire SoC Icicle Kit', 'Spiking Neural Networks', 'Verilog HDL', 'PyTorch'],
-    results:
-      'Hardware-oriented edge inference architecture documented with RTL accelerator design and verification artifacts in the repository.',
-    repo: `${g}AO-SNN-Traffic-Violation-Monitor`,
-  },
-  {
-    id: 'cdc',
-    number: '02',
-    seasonTag: 'ANALOG CMOS ORIGINAL',
-    title: 'Capacitance-to-Digital Converter',
-    shortTitle: '180 nm CMOS CDC',
-    category: 'VLSI & ANALOG',
-    domain: 'Analog and Mixed-Signal VLSI',
-    accent: '#38BDF8',
-    accentAlt: '#0EA5E9',
-    hardwareOrNode: '180 nm CMOS · Cadence Virtuoso & Spectre',
-    tags: ['180 nm CMOS', 'Virtuoso', 'Spectre', 'Mixed-Signal'],
-    highlight: '6% measured noise reduction',
-    summary:
-      'Designed a CMOS CDC analog front-end using Cadence Virtuoso and Spectre. Conducted transistor-level simulations, device sizing and parasitic analysis.',
-    overview:
-      'A switched-capacitor, time-encoded capacitance-to-digital converter analog front-end developed in 180 nm CMOS for capacitive MEMS microphone and sensor readout.',
-    problem:
-      'High-sensitivity capacitive sensor readout circuits are vulnerable to noise, parasitics, and high-voltage biasing complexity that limit compact CMOS integration.',
-    objective:
-      'Design a 180 nm CMOS CDC analog front-end and optimize transistor sizing and parasitics to reduce noise.',
-    architecture:
-      'Switched-capacitor feedback loop around a ring oscillator embedding the sensing capacitor, followed by divider and frequency-to-digital conversion stages.',
-    archFlow: ['Bias Reference', 'OTA & C_A', 'Ring Oscillator', 'SC Feedback', 'Digital Output'],
-    methodology:
-      'Executed transistor-level transient and AC simulations in Cadence Virtuoso and Spectre, iteratively tuning device sizing and analyzing parasitic contributions.',
-    technologies: ['180 nm CMOS', 'Cadence Virtuoso', 'Cadence Spectre', 'Switched-Capacitor Design'],
-    results:
-      'Achieved 6% measured noise reduction through device sizing and parasitic optimization (verified in Cadence Virtuoso / Spectre simulation during the Synopsys CoE internship).',
-    repo: `${g}cdc-mems-microphone-readout`,
-  },
-  {
-    id: 'pll',
+    letter: 'C',
     number: '03',
-    seasonTag: 'MIXED-SIGNAL ORIGINAL',
-    title: 'CMOS Integer-N PLL',
-    shortTitle: 'CMOS Integer-N PLL',
-    category: 'VLSI & ANALOG',
-    domain: 'Analog and Mixed-Signal IC Design',
-    accent: '#6366F1',
-    accentAlt: '#38BDF8',
-    hardwareOrNode: 'Cadence Virtuoso & Spectre · ~5 GHz Target',
-    tags: ['PLL', 'Virtuoso', 'Spectre', 'TSPC Divider'],
+    category: 'EMBEDDED & EDGE AI',
+    domainLabel: 'Neuromorphic Computing · FPGA Edge AI',
+    title: 'SNN-BASED OBJECT DETECTION',
+    subtitle: 'Hardware-Oriented Spiking Neural Network Execution on PolarFire SoC',
+    status: 'Ongoing Evaluation',
+    hardwareOrNode: 'Microchip PolarFire SoC FPGA Icicle Kit',
+    tags: ['PolarFire SoC', 'Spiking Neural Networks', 'FPGA', 'Edge Inference'],
     summary:
-      'Designed and verified a PLL architecture comprising a Phase Frequency Detector, Charge Pump, Loop Filter, VCO and Frequency Divider. Performed Spectre-based analysis of locking behaviour, phase noise and stability.',
-    overview:
-      'A transistor-level integer-N phase-locked loop designed block by block and integrated in closed-loop Cadence Spectre simulation.',
-    problem:
-      'GHz-range frequency synthesis requires reliable loop locking, controlled phase noise, minimal PFD dead zone, and high-speed feedback division.',
-    objective:
-      'Design, characterize, and verify every sub-block of an integer-N PLL and evaluate closed-loop locking and stability.',
-    architecture:
-      'Phase Frequency Detector (PFD) → Charge Pump → passive Loop Filter → Voltage-Controlled Oscillator (VCO) → feedback Frequency Divider closing the loop.',
-    archFlow: ['PFD', 'Charge Pump', 'Loop Filter', 'Ring VCO', '÷N Divider'],
-    methodology:
-      'Individual block verification followed by closed-loop Spectre transient and parametric analysis of locking behaviour, phase noise, and stability.',
-    technologies: ['Cadence Virtuoso', 'Cadence Spectre', 'CMOS Analog IC', 'Ring VCO', 'Frequency Divider'],
-    results:
-      'Complete PLL block hierarchy designed and verified in Spectre simulation; full waveforms and schematics are maintained in the repository.',
-    repo: `${g}pll-5ghz-cmos-integer-n`,
-  },
-  {
-    id: 'sram',
-    number: '04',
-    seasonTag: 'MEMORY DESIGN ORIGINAL',
-    title: '6T SRAM Cell — 22 nm FinFET',
-    shortTitle: '22 nm FinFET SRAM',
-    category: 'VLSI & ANALOG',
-    domain: 'Memory Circuit Design',
-    accent: '#E50914',
-    accentAlt: '#6366F1',
-    hardwareOrNode: '22 nm FinFET · Custom Compiler, KLayout, SEMulator3D',
-    tags: ['22 nm FinFET', '6T SRAM', 'KLayout', 'SEMulator3D'],
-    summary:
-      'Designed and analysed a 6T FinFET SRAM cell, investigating layout parameters and their impact on cell area.',
-    overview:
-      'A physical-design and area-scaling study of a 22 nm 6T FinFET SRAM bitcell examining how coordinated layout parameters impact cell footprint and manufacturability.',
-    problem:
-      'On-chip memory arrays account for a major share of die area; shrinking the bitcell demands preserving 6T topology, structural element counts, and 22 nm lithography rules.',
-    objective:
-      'Analyze a 6T FinFET SRAM bitcell across layout and virtual fabrication stages to evaluate cell area scaling.',
-    architecture:
-      'Standard 6T SRAM topology composed of two cross-coupled inverters (pull-up PMOS and pull-down NMOS) with two access transistors.',
-    archFlow: ['6T Topology', 'Layout Study', 'KLayout Inspection', 'SEMulator3D Check'],
-    methodology:
-      'Physical layout exploration in Synopsys Custom Compiler, dimensional verification in KLayout, and process-integration analysis in SEMulator3D.',
-    technologies: ['Synopsys Custom Compiler', 'KLayout', 'SEMulator3D', '22 nm FinFET', '6T SRAM'],
-    results:
-      'Systematic layout-parameter study documenting bitcell area trade-offs and structural preservation in the repository.',
-    repo: `${g}6t-sram-finfet-area-scaling`,
+      'Developing and evaluating the deployment of a Spiking Neural Network-based object detection model on the Microchip PolarFire SoC FPGA Icicle Kit for resource-constrained edge inference.',
+    scene01Subtitle:
+      'Bringing event-driven spiking neural computation to low-power FPGA fabric for deterministic, resource-constrained edge object detection.',
+    scene02Problem:
+      'Conventional frame-based deep neural networks demand dense multiply-accumulate operations and high memory bandwidth that strain embedded power budgets.',
+    scene02Limitations:
+      'Deploying neural workloads on edge FPGAs requires balancing arithmetic precision, on-chip memory limits, and deterministic latency.',
+    scene03Objective:
+      'Evaluate and adapt SNN-based object detection workloads for hardware-oriented execution on the Microchip PolarFire SoC FPGA Icicle Kit.',
+    scene04Pipeline: [
+      'EDGE INPUT',
+      'SPIKE ENCODING',
+      'EVENT-DRIVEN SNN',
+      'POLARFIRE FPGA FABRIC',
+      'DETECTION OUTPUT',
+    ],
+    scene05Implementation: [
+      'SNN Fundamentals & Event-Driven Computation: unlike dense continuous-activation CNNs, spiking neurons communicate through sparse binary events over time, cutting redundant switching.',
+      'Edge Inference Constraints: evaluates model size, fixed-point representation, and memory footprint against PolarFire SoC fabric budgets.',
+      'FPGA Integration Considerations: studies how spiking layers map cleanly to on-chip FPGA memory and RISC-V / FPGA subsystems on the Icicle Kit.',
+    ],
+    scene06Stack: [
+      { group: 'Target Hardware', items: ['Microchip PolarFire SoC Icicle Kit', 'FPGA Fabric'] },
+      { group: 'Models & HDL', items: ['Spiking Neural Networks', 'Python', 'Verilog', 'Edge Inference'] },
+    ],
+    scene07Outcomes: [
+      'Active hardware-oriented deployment and evaluation pipeline targeting the Microchip PolarFire SoC Icicle Kit.',
+    ],
+    scene07Limitations: [
+      'Ongoing work: full end-to-end silicon deployment benchmarks on physical board are under evaluation and clearly distinguished from completed stages.',
+    ],
+    repo: 'https://github.com/ilambharathim/AO-SNN-Traffic-Violation-Monitor',
   },
   {
     id: 'riva',
-    number: '05',
-    seasonTag: 'VERIFICATION ORIGINAL',
-    title: 'RIVA — RTL Intelligent Verification Assistant',
-    shortTitle: 'RIVA RTL Assistant',
+    letter: 'D',
+    number: '04',
     category: 'RTL & VERIFICATION',
-    domain: 'RTL Verification / AI-Assisted Verification',
+    domainLabel: 'RTL Verification · AI-Assisted Debugging',
+    title: 'RIVA',
+    subtitle: 'RTL Intelligent Verification Assistant',
     status: 'In Development',
-    accent: '#38BDF8',
-    accentAlt: '#E50914',
-    hardwareOrNode: 'SystemVerilog · Linting · Waveform Analysis',
+    hardwareOrNode: 'SystemVerilog · Linting · Simulation · Waveform Analysis',
     tags: ['SystemVerilog', 'RTL Validation', 'Waveforms', 'Linting'],
     summary:
-      'Developing an AI-assisted SystemVerilog verification framework integrating RTL validation, simulation, waveform analysis and linting to correlate RTL behaviour with specifications and support debugging.',
-    overview:
-      'An in-development verification framework uniting deterministic RTL checks, simulation feedback, and waveform evidence to accelerate specification-level debugging.',
-    problem:
-      'Tracing subtle hardware bugs from waveform transitions back to RTL lines and written specifications consumes significant verification effort.',
-    objective:
-      'Build an integrated SystemVerilog verification assistant that correlates RTL behaviour with design specifications to aid root-cause debugging.',
-    architecture:
-      'RTL source ingestion → static validation & linting → simulation execution → waveform analysis → specification correlation for interactive debugging.',
-    archFlow: ['SystemVerilog RTL', 'Lint & Validation', 'Simulation', 'Waveform Analysis', 'Spec Debug'],
-    methodology:
-      'Combining tool-derived diagnostic evidence with AI-assisted reasoning inside a single structured verification workflow.',
-    technologies: ['SystemVerilog', 'RTL Validation', 'Simulation', 'Waveform Analysis', 'Linting', 'Python'],
-    results:
-      'In active development — no final benchmark results claimed yet.',
-    repo: `${g}AI_RTL_ASSISTANT`,
+      'Developing a SystemVerilog verification framework integrating RTL validation, simulation, waveform analysis and linting to correlate RTL behaviour with specifications and assist with debugging.',
+    scene01Subtitle:
+      'Unifying SystemVerilog static linting, simulation regression, and waveform correlation to shorten hardware debugging loops.',
+    scene02Problem:
+      'Verifying complex RTL designs requires manually cross-referencing lint warnings, simulation logs, and VCD waveform transitions against written design specifications.',
+    scene02Limitations:
+      'Disconnected EDA outputs slow down root-cause isolation when subtle protocol, FSM, or bit-width bugs appear.',
+    scene03Objective:
+      'Build an integrated SystemVerilog verification workflow that correlates RTL behaviour with specifications and assists engineers during debugging.',
+    scene04Pipeline: [
+      'RTL DESIGN',
+      'SPECIFICATION INPUT',
+      'RTL VALIDATION',
+      'SIMULATION',
+      'WAVEFORM ANALYSIS',
+      'LINTING',
+      'VERIFICATION REPORT',
+    ],
+    scene05Implementation: [
+      'Ingests SystemVerilog RTL sources alongside design specification context.',
+      'Runs deterministic RTL validation, linting, and simulation stages to surface structural and functional anomalies.',
+      'Builds automated analysis workflows to link waveform evidence and lint findings back to specification intent.',
+    ],
+    scene06Stack: [
+      { group: 'Verification Core', items: ['SystemVerilog', 'RTL Validation', 'Simulation', 'Waveform Analysis', 'Linting'] },
+      { group: 'Workflow Automation', items: ['Python', 'Automated Analysis Workflows'] },
+    ],
+    scene07Outcomes: [
+      'Framework architecture and core verification integration actively under development; presented related work at DVCon 2026.',
+    ],
+    scene07Limitations: [
+      'In Development: automated specification-correlation workflows are still being built; unimplemented automation is not claimed as operational.',
+    ],
+    repo: 'https://github.com/ilambharathim/AI_RTL_ASSISTANT',
+  },
+  {
+    id: 'sram',
+    letter: 'E',
+    number: '05',
+    category: 'VLSI & SEMICONDUCTOR',
+    domainLabel: 'Memory Circuits · 22 nm FinFET Layout',
+    title: '22 nm 6T FINFET SRAM CELL',
+    subtitle: 'Area Scaling & Layout Analysis',
+    status: 'Completed',
+    hardwareOrNode: '22 nm FinFET · Synopsys Custom Compiler · KLayout · SEMulator3D',
+    tags: ['22 nm FinFET', '6T SRAM', 'SEMulator3D', 'KLayout', 'Area Scaling'],
+    summary:
+      'Designed and analysed a 6T FinFET SRAM cell using semiconductor and VLSI EDA tools to study area scaling and evaluate the impact of design choices on cell dimensions.',
+    scene01Subtitle:
+      'Investigating how device-level and physical layout decisions shape bitcell area in a 22 nm 6T FinFET SRAM architecture.',
+    scene02Problem:
+      'Static RAM arrays occupy a substantial share of modern SoC die area, making bitcell footprint a critical driver of chip density and cost.',
+    scene02Limitations:
+      'Shrinking SRAM cell area involves tight trade-offs across fin pitch, gate spacing, access transistor sizing, and lithographic manufacturability.',
+    scene03Objective:
+      'Design a 22 nm 6T FinFET SRAM cell and systematically study how layout and device-level parameters affect overall cell dimensions.',
+    scene04Pipeline: [
+      '6T BITCELL TOPOLOGY',
+      'FIN & GATE SIZING',
+      'PHYSICAL LAYOUT',
+      'DIMENSIONAL ANALYSIS',
+      'PROCESS STUDY (SEMulator3D)',
+    ],
+    scene05Implementation: [
+      'Six-Transistor SRAM Structure: two cross-coupled CMOS inverters store the complementary bit state, while two NMOS access transistors connect the storage nodes to the bitlines under wordline control.',
+      'Layout Parameters & Cell-Area Considerations: examined how lateral geometry, gate/fin placement, and contact spacing govern X/Y cell dimensions.',
+      'Design Trade-offs: evaluated area compaction against structural rules and process-integration feasibility using KLayout and SEMulator3D.',
+    ],
+    scene06Stack: [
+      { group: 'EDA & TCAD Tools', items: ['Synopsys Custom Compiler', 'KLayout', 'Coventor SEMulator3D'] },
+      { group: 'Technology & Circuit', items: ['22 nm FinFET', '6T SRAM Bitcell', 'Area Scaling Analysis'] },
+    ],
+    scene07Outcomes: [
+      'Completed layout and area-scaling study analyzing how device-level and physical design parameters govern 6T FinFET bitcell dimensions.',
+    ],
+    scene07Limitations: [
+      'Focused on physical layout scaling and process-integration study; silicon tape-out is outside project scope.',
+    ],
+    repo: 'https://github.com/ilambharathim/6t-sram-finfet-area-scaling',
   },
   {
     id: 'gesture',
+    letter: 'F',
     number: '06',
-    seasonTag: 'EMBEDDED FPGA ORIGINAL',
-    title: 'Gesture-to-Speech System',
-    shortTitle: 'Gesture-to-Speech FPGA',
-    category: 'EDGE AI & FPGA',
-    domain: 'FPGA / Embedded Systems',
-    accent: '#6366F1',
-    accentAlt: '#A855F7',
-    hardwareOrNode: 'FPGA · Flex Sensors · Verilog · FSM',
-    tags: ['FPGA', 'Verilog', 'FSM', 'Flex Sensors'],
+    category: 'EMBEDDED & EDGE AI',
+    domainLabel: 'FPGA · Digital RTL · Assistive Hardware',
+    title: 'GESTURE-TO-SPEECH SYSTEM',
+    subtitle: 'Offline FPGA Gesture Recognition & Speech Output',
+    status: 'Prototype Built',
+    hardwareOrNode: 'FPGA · Flex Sensors · Verilog · Finite State Machines',
+    tags: ['FPGA', 'Flex Sensors', 'Verilog', 'FSM', 'Offline'],
     summary:
-      'Built an FPGA-based offline gesture-to-speech system using flex sensors, real-time signal processing and FSM-based gesture mapping.',
-    overview:
-      'A standalone assistive hardware prototype translating physical hand gestures into audible speech offline directly on FPGA logic.',
-    problem:
-      'Assistive communication devices must respond reliably in real time without depending on cloud connectivity or wireless infrastructure.',
-    objective:
-      'Implement deterministic, offline gesture detection and speech triggering using Verilog finite-state machines on an FPGA.',
-    architecture:
-      'Flex sensor inputs → real-time signal processing → FSM-based gesture mapping in Verilog → speech output interface.',
-    archFlow: ['Flex Sensors', 'Signal Processing', 'Verilog FSM', 'Speech Output'],
-    methodology:
-      'Digital RTL hardware design using finite-state machines to map real-time sensor patterns cleanly to speech output states.',
-    technologies: ['FPGA', 'Flex Sensors', 'Verilog', 'Finite State Machines (FSM)'],
-    results:
-      'Functional offline FPGA-based prototype built and demonstrated on hardware (no public repository published).',
+      'Built an FPGA-based offline gesture-to-speech system using flex sensors with real-time signal processing and FSM-based gesture mapping.',
+    scene01Subtitle:
+      'Translating physical hand gestures directly into spoken output on deterministic FPGA hardware — with zero cloud or network dependency.',
+    scene02Problem:
+      'Assistive communication tools that depend on smartphones or cloud APIs fail when connectivity is unavailable and introduce network latency.',
+    scene02Limitations:
+      'Real-time gesture decoding requires reliable debouncing/conditioning of analog flex-sensor signals and deterministic state transitions.',
+    scene03Objective:
+      'Build a self-contained, offline FPGA hardware system that reads flex sensors, classifies gestures in real time, and drives speech output.',
+    scene04Pipeline: [
+      'FLEX SENSOR INPUT',
+      'SIGNAL PROCESSING',
+      'GESTURE CLASSIFICATION',
+      'FSM-BASED MAPPING',
+      'SPEECH OUTPUT',
+    ],
+    scene05Implementation: [
+      'Captures finger-bend resistance variations from wearable flex sensors as continuous electrical signals.',
+      'Performs real-time signal conditioning and threshold-based classification in digital hardware.',
+      'Maps recognized gesture states cleanly through a Verilog Finite State Machine (FSM) to trigger offline speech playback.',
+    ],
+    scene06Stack: [
+      { group: 'Hardware & Sensing', items: ['FPGA Board', 'Wearable Flex Sensors', 'Speech Output Module'] },
+      { group: 'Digital RTL', items: ['Verilog HDL', 'Finite State Machines (FSM)', 'Real-Time Signal Processing'] },
+    ],
+    scene07Outcomes: [
+      'Built and demonstrated a working offline FPGA-based gesture-to-speech hardware prototype.',
+    ],
+    scene07Limitations: [
+      'Hardware prototype without a public GitHub repository; vocabulary size is bounded by pre-mapped FSM gesture states.',
+    ],
   },
 ];
 
-export interface EpisodeExperience {
+export interface ExperienceEpisode {
   episode: string;
-  company: string;
+  org: string;
+  unit?: string;
   role: string;
-  location?: string;
-  period: string;
-  domain: string;
+  timeline: string;
+  location: string;
+  focus: string;
   summary: string;
-  details: string[];
-  tags: string[];
+  contributions: string[];
+  relatedSkills: string[];
+  relatedProjects: string[];
 }
 
-export const experiences: EpisodeExperience[] = [
+export const experiences: ExperienceEpisode[] = [
   {
-    episode: 'EPISODE 03',
-    company: 'IIITDM KANCHEEPURAM',
+    episode: 'EPISODE 01',
+    org: 'IIITDM KANCHEEPURAM',
     role: 'Research Intern',
-    period: 'May 2026 – June 2026',
-    domain: 'Edge AI Accelerators',
+    timeline: 'May 2026 – June 2026',
+    location: 'Kancheepuram',
+    focus: 'AI Accelerator Architectures for Edge Devices',
     summary:
-      'Explored AI accelerator architectures for edge devices, studying hardware-efficient approaches for deploying machine-learning workloads on resource-constrained platforms and evaluating efficient edge inference architectures.',
-    details: [
-      'Investigated hardware-efficient architectures tailored for edge AI deployment.',
-      'Evaluated inference architecture trade-offs across resource-constrained compute platforms.',
+      'Worked on AI accelerator architectures for edge devices, studying hardware-efficient approaches for deploying machine-learning workloads on resource-constrained platforms.',
+    contributions: [
+      'Studied hardware-efficient approaches for deploying machine-learning workloads on resource-constrained platforms.',
+      'Explored architectural considerations for efficient machine-learning inference at the edge.',
     ],
-    tags: ['AI Accelerators', 'Edge Inference', 'Hardware Architecture'],
+    relatedSkills: ['Python', 'Spiking Neural Networks', 'Edge Inference', 'Hardware Architecture'],
+    relatedProjects: ['SNN-Based Object Detection (PolarFire SoC)'],
   },
   {
     episode: 'EPISODE 02',
-    company: 'SYNOPSYS CENTRE OF EXCELLENCE',
+    org: 'CHENNAI INSTITUTE OF TECHNOLOGY',
+    unit: 'Synopsys Centre of Excellence',
     role: 'Project Intern',
-    location: 'Chennai Institute of Technology',
-    period: 'October 2025 – November 2025',
-    domain: 'Analog & Mixed-Signal VLSI',
+    timeline: 'October 2025 – November 2025',
+    location: 'Chennai',
+    focus: '180 nm CMOS Capacitance-to-Digital Converter',
     summary:
-      'Designed and simulated a 180 nm CMOS Capacitance-to-Digital Converter using Cadence Virtuoso and Spectre. Performed transistor-level transient and AC simulations, optimizing device sizing and parasitic effects to achieve a measured 6% noise reduction.',
-    details: [
-      'Designed a 180 nm CMOS CDC analog front-end in Cadence Virtuoso and Spectre.',
-      'Ran transistor-level transient and AC simulations, optimizing sizing and parasitics for a measured 6% noise reduction.',
+      'Designed and simulated a 180 nm CMOS Capacitance-to-Digital Converter using Cadence Virtuoso and Spectre.',
+    contributions: [
+      'Performed transistor-level transient and AC simulations to evaluate analog front-end behaviour.',
+      'Investigated device sizing and parasitic effects, achieving a measured 6% reduction in noise under the evaluated configuration.',
     ],
-    tags: ['180 nm CMOS', 'Cadence Virtuoso', 'Spectre', 'CDC'],
+    relatedSkills: ['Cadence Virtuoso', 'Spectre', 'CMOS Design', 'Analog Simulation'],
+    relatedProjects: ['Switched-Capacitor Time-Encoded CDC Research'],
   },
   {
-    episode: 'EPISODE 01',
-    company: 'PHOENIX SOFT TECH',
+    episode: 'EPISODE 03',
+    org: 'PHOENIX SOFT TECH',
     role: 'Embedded Systems & MERN Intern',
-    period: 'May 2025 – June 2025',
-    domain: 'Embedded & Full-Stack',
+    timeline: 'May 2025 – June 2025',
+    location: 'Madurai',
+    focus: 'Microcontroller Interfacing & Full-Stack Workflows',
     summary:
-      'Worked on microcontroller-based modules and peripheral interfacing, gaining practical exposure to embedded systems fundamentals and MERN stack development.',
-    details: [
-      'Built and interfaced microcontroller-based hardware modules with external peripherals.',
-      'Gained foundational exposure to full-stack MERN development alongside embedded workflows.',
+      'Worked on microcontroller-based modules and peripheral interfacing, gaining practical exposure to embedded systems fundamentals.',
+    contributions: [
+      'Built and tested microcontroller-based modules with peripheral interfacing.',
+      'Explored MERN stack concepts and built practice components to understand full-stack workflows.',
     ],
-    tags: ['Microcontrollers', 'Peripheral Interfacing', 'MERN Stack'],
+    relatedSkills: ['Arduino', 'ESP32', 'C', 'Embedded Interfacing'],
+    relatedProjects: ['AquaSentry (ESP32 Node)', 'Gesture-to-Speech System'],
   },
 ];
 
-export interface SkillLibraryGroup {
+export const researchDirection = {
+  status: 'MANUSCRIPT IN PREPARATION (NOT YET PUBLISHED)',
+  journal: 'Measurement (Elsevier)',
+  title:
+    'Provenance-Aware Evidence Reconstruction and Parameter Identifiability in a Switched-Capacitor Time-Encoded CDC',
+  summary:
+    'Ongoing research combining archived Cadence simulation evidence, analytical charge-balance modelling, and parameter identifiability analysis for switched-capacitor time-encoded capacitance-to-digital converters.',
+  concepts: [
+    {
+      code: '01',
+      title: 'Switched-Capacitor CDC Modelling',
+      detail:
+        'Formulating how sensing capacitance modulates oscillation frequency inside a closed-loop switched-capacitor ring oscillator architecture.',
+    },
+    {
+      code: '02',
+      title: 'Charge-Balance Analysis',
+      detail:
+        'Analytical charge-transfer equations linking bias current, integration capacitance, and periodic switched-capacitor charge packets.',
+    },
+    {
+      code: '03',
+      title: 'Archived Cadence Simulation Evidence',
+      detail:
+        'Reconstructing verifiable circuit behaviour directly from archived Cadence Virtuoso and Spectre transient/noise simulation outputs.',
+    },
+    {
+      code: '04',
+      title: 'Parameter Identifiability',
+      detail:
+        'Determining which physical circuit and parasitic parameters can be uniquely inferred from observable time-encoded outputs.',
+    },
+    {
+      code: '05',
+      title: 'Evidence Reconstruction',
+      detail:
+        'Establishing provenance-aware traceability between simulation artifacts, analytical equations, and extracted circuit parameters.',
+    },
+  ],
+};
+
+export interface SkillGroup {
   id: string;
   title: string;
   subtitle: string;
   items: string[];
-  appliedIn: string;
+  usedIn: string[];
 }
 
-export const skillLibrary: SkillLibraryGroup[] = [
+export const skillArsenal: SkillGroup[] = [
+  {
+    id: 'programming',
+    title: 'PROGRAMMING LANGUAGES',
+    subtitle: 'Systems, scripting & hardware description languages',
+    items: ['C', 'C++', 'Python', 'Verilog', 'SystemVerilog', 'VHDL'],
+    usedIn: ['RIVA (SystemVerilog, Python)', 'AquaSentry (Python)', 'Gesture-to-Speech (Verilog)', 'Problem Solving (C/C++)'],
+  },
   {
     id: 'vlsi-eda',
-    title: 'VLSI & EDA',
-    subtitle: 'Full-custom analog, layout, parasitic & verification suites',
+    title: 'VLSI AND EDA',
+    subtitle: 'Cadence & Synopsys full-custom, simulation, extraction & verification suites',
     items: [
       'Cadence Virtuoso',
       'Spectre',
       'Assura',
       'Quantus',
+      'Xcelium',
       'Synopsys Custom Compiler',
       'HSPICE',
       'ICC/ICC2',
       'StarRC',
       'VCS',
       'Verdi',
-      'Xcelium',
     ],
-    appliedIn: 'CMOS CDC, Integer-N PLL, 22 nm FinFET 6T SRAM cell',
-  },
-  {
-    id: 'hdl-digital',
-    title: 'HDL & Digital Design',
-    subtitle: 'RTL architecture, verification flows & transistor logic',
-    items: [
-      'Verilog',
-      'SystemVerilog',
-      'RTL Design',
-      'Functional Verification',
-      'CMOS Design',
-      'FSM',
-    ],
-    appliedIn: 'RIVA verification assistant, SNN LIF hardware, Gesture-to-Speech FSM',
+    usedIn: ['180 nm CMOS CDC (Virtuoso, Spectre)', '22 nm 6T FinFET SRAM (Custom Compiler)'],
   },
   {
     id: 'embedded-fpga',
-    title: 'Embedded & FPGA',
-    subtitle: 'SoC FPGA deployment, sensors & microcontroller interfacing',
-    items: [
-      'Microchip PolarFire SoC',
-      'Arduino',
-      'ESP32',
-      'Xilinx Vivado',
-      'Microcontroller Interfacing',
-    ],
-    appliedIn: 'Traffic violation SNN monitoring, Phoenix Soft Tech internship',
+    title: 'EMBEDDED AND FPGA',
+    subtitle: 'Microcontroller hardware & programmable logic toolchains',
+    items: ['Arduino', 'ESP32', 'Xilinx Vivado Design Suite'],
+    usedIn: ['AquaSentry (ESP32 Node)', 'Phoenix Soft Tech Internship', 'FPGA Prototyping'],
   },
   {
-    id: 'programming-ai',
-    title: 'Programming & AI',
-    subtitle: 'Systems programming, ML workflows & neuromorphic computing',
-    items: [
-      'C',
-      'C++',
-      'Python',
-      'PyTorch',
-      'Machine Learning',
-      'Spiking Neural Networks',
-      'AI-Assisted Verification',
-    ],
-    appliedIn: 'SNN Traffic Monitor, RIVA framework, problem solving',
+    id: 'digital-design',
+    title: 'DIGITAL DESIGN',
+    subtitle: 'Core RTL architecture, verification & CMOS methodology',
+    items: ['RTL Design', 'Functional Verification', 'CMOS Design', 'FSM'],
+    usedIn: ['RIVA Verification Assistant', 'Gesture-to-Speech FSM', '180 nm CMOS CDC'],
   },
 ];
 
-export const researchFeature = {
-  status: 'MANUSCRIPT IN PREPARATION',
-  journal: 'Measurement (Elsevier)',
-  title:
-    'Provenance-Aware Evidence Reconstruction and Parameter Identifiability in a Switched-Capacitor Time-Encoded CDC',
-  description:
-    'Developing a research study combining archived Cadence simulation evidence, analytical charge-balance modelling and parameter identifiability analysis.',
-  pillars: [
-    {
-      label: 'Evidence Layer',
-      value: 'Archived Cadence Simulation Evidence',
-    },
-    {
-      label: 'Analytical Model',
-      value: 'Charge-Balance Formulation',
-    },
-    {
-      label: 'Core Inquiry',
-      value: 'Parameter Identifiability Analysis',
-    },
-  ],
+export const codingPlatforms = [
+  { platform: 'SKILLRACK', value: '620', label: 'Problems solved' },
+  { platform: 'LEETCODE', value: '210', label: 'Problems solved' },
+  { platform: 'LEETCODE RATING', value: '1,449', label: 'Contest rating' },
+];
+
+export const verifiedAchievements = [
+  {
+    code: 'MILESTONE 01',
+    title: 'DVCon 2026',
+    subtitle: 'Design & Verification Conference',
+    detail:
+      'Contributing to a project involving AI-assisted hardware verification and intelligent design analysis.',
+  },
+  {
+    code: 'MILESTONE 02',
+    title: 'Central India Hackathon',
+    subtitle: 'Top 7 among 100+ teams',
+    detail:
+      'Developed an SDG-3-aligned solution focused on air-quality monitoring and automated response mechanisms.',
+  },
+];
+
+export const educationRecord = {
+  institution: 'Chennai Institute of Technology',
+  degree: 'B.E. Electronics and Communication Engineering',
+  duration: '2024–2028',
+  cgpa: '8.34',
+  location: 'Chennai, India',
 };
 
-export interface AwardItem {
-  code: string;
-  event: string;
-  distinction: string;
-  detail: string;
-}
-
-export const awards: AwardItem[] = [
-  {
-    code: 'AWARD 01',
-    event: 'ZECKATHON 2026',
-    distinction: 'TOP 10',
-    detail: 'Secured a Top 10 finish among competing engineering teams.',
-  },
-  {
-    code: 'AWARD 02',
-    event: 'CENTRAL INDIA HACKATHON',
-    distinction: 'TOP 7 / 100+ TEAMS',
-    detail: 'Placed Top 7 among 100+ teams with an SDG-3 aligned air-quality monitoring solution.',
-  },
-  {
-    code: 'AWARD 03',
-    event: 'HACKWITHADITYA',
-    distinction: 'FINALIST',
-    detail: 'Advanced to the finalist stage.',
-  },
-  {
-    code: 'AWARD 04',
-    event: 'ATOMBERG 2026',
-    distinction: 'FINALIST',
-    detail: 'Selected as a finalist.',
-  },
-  {
-    code: 'AWARD 05',
-    event: 'DVCON 2026',
-    distinction: 'CONTRIBUTOR',
-    detail: 'Contributed to AI-assisted hardware verification and intelligent design analysis.',
-  },
-];
-
-export const educationList = [
-  {
-    school: 'Chennai Institute of Technology',
-    program: 'B.E. Electronics and Communication Engineering',
-    period: '2024–2028',
-    metric: 'CGPA: 8.34',
-  },
-  {
-    school: 'Mahatma Montessori Higher Secondary School, Alagarkoil',
-    program: 'Higher Secondary & Secondary Education',
-    period: '2021–2023',
-    metric: 'HSC: 93% · SSLC: 95.5%',
-  },
-];
-
-export const certifications = [
-  { name: 'VLSI for Beginners', issuer: 'VLSI Coursework' },
-  { name: 'VLSI Design', issuer: 'Internshala' },
-  { name: 'System Design through Verilog', issuer: 'NPTEL', score: '73%' },
-  { name: 'Verilog HDL', issuer: 'Udemy' },
-  { name: 'Introduction to IoT', issuer: 'Cisco' },
-  { name: 'Industrial IoT', issuer: 'Cisco', score: '74%' },
-  { name: 'Sensors and Actuators', issuer: 'NPTEL', score: '64%' },
-  { name: 'Generative AI for Computer Vision', issuer: 'Certification', score: '95%' },
-];
-
-export const developerStats = [
-  { platform: 'SKILLRACK', value: '800+', label: 'Problems Solved' },
-  { platform: 'LEETCODE', value: '235+', label: 'Problems Solved' },
-  { platform: 'LEETCODE RATING', value: '1,449', label: 'Contest Rating' },
+export const verifiedCertifications = [
+  { title: 'VLSI for Beginners', issuer: 'VLSI Coursework' },
+  { title: 'VLSI Design', issuer: 'Internshala' },
+  { title: 'System Design through Verilog', issuer: 'NPTEL, IIT Guwahati', score: '73%' },
+  { title: 'Verilog HDL', issuer: 'Udemy' },
+  { title: 'Introduction to IoT', issuer: 'Cisco' },
+  { title: 'Industrial IoT', issuer: 'Cisco', score: '74%' },
+  { title: 'Sensors and Actuators', issuer: 'NPTEL', score: '64%' },
 ];
