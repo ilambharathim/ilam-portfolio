@@ -48,8 +48,7 @@ import {
 import ParticleIntro from './components/ParticleIntro';
 import HeroParticles from './components/HeroParticles';
 import TiltCard from './components/TiltCard';
-import ProfileGate, { VisitorProfile } from './components/ProfileGate';
-import Header from './components/Header';
+import Header, { VisitorProfile } from './components/Header';
 import ProjectArtwork from './components/ProjectArtwork';
 import Modal from './components/Modal';
 
@@ -113,11 +112,11 @@ const floatingChips = [
 const ext = { target: '_blank', rel: 'noreferrer' };
 
 export default function App() {
-  const [stage, setStage] = useState<'intro' | 'pick' | 'site'>(() => {
+  const [stage, setStage] = useState<'intro' | 'site'>(() => {
     if (typeof window === 'undefined') return 'intro';
     if (window.location.hash) return 'site';
     try {
-      if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1') return 'pick';
+      if (window.sessionStorage.getItem(INTRO_STORAGE_KEY) === '1') return 'site';
     } catch {}
     return 'intro';
   });
@@ -146,7 +145,8 @@ export default function App() {
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
     } catch {}
-    setStage('pick');
+    setStage('site');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const replayIntro = () => {
@@ -154,12 +154,6 @@ export default function App() {
       window.sessionStorage.removeItem(INTRO_STORAGE_KEY);
     } catch {}
     setStage('intro');
-  };
-
-  const selectProfile = (p: VisitorProfile) => {
-    setProfile(p);
-    setStage('site');
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   useEffect(() => {
@@ -180,15 +174,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <div className="film-grain" aria-hidden="true" />
         <ParticleIntro onComplete={finishIntro} />
-      </MotionConfig>
-    );
-  }
-
-  if (stage === 'pick') {
-    return (
-      <MotionConfig reducedMotion="user">
-        <div className="film-grain" aria-hidden="true" />
-        <ProfileGate onSelect={selectProfile} onReplayIntro={replayIntro} />
       </MotionConfig>
     );
   }
@@ -723,7 +708,7 @@ export default function App() {
 
       <Header
         profile={profile}
-        onSwitchProfile={() => setStage('pick')}
+        onChangeProfile={setProfile}
         onOpenResume={() => setResumeOpen(true)}
       />
 
@@ -1033,13 +1018,21 @@ export default function App() {
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setStage('pick')}
-              className="btn ghost !py-1.5 !px-3 !text-[0.68rem] uppercase tracking-[0.12em]"
-            >
-              Switch Profile
-            </button>
+            {(['RECRUITER', 'ENGINEER', 'RESEARCHER'] as VisitorProfile[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => {
+                  setProfile(p);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`btn !py-1.5 !px-3 !text-[0.66rem] uppercase tracking-[0.12em] ${
+                  profile === p ? 'cine' : 'ghost'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
             <button
               type="button"
               onClick={replayIntro}

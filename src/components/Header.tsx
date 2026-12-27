@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, SlidersHorizontal, X } from 'lucide-react';
 import { me } from '../data/portfolio';
-import type { VisitorProfile } from './ProfileGate';
+
+export type VisitorProfile = 'RECRUITER' | 'ENGINEER' | 'RESEARCHER';
+
+const profileOrder: VisitorProfile[] = ['RECRUITER', 'ENGINEER', 'RESEARCHER'];
 
 interface HeaderProps {
   profile: VisitorProfile;
-  onSwitchProfile: () => void;
+  onChangeProfile: (p: VisitorProfile) => void;
   onOpenResume: () => void;
 }
 
@@ -20,7 +23,7 @@ const navLinks = [
   { label: 'CONTACT', href: '#contact' },
 ];
 
-export default function Header({ profile, onSwitchProfile, onOpenResume }: HeaderProps) {
+export default function Header({ profile, onChangeProfile, onOpenResume }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -40,6 +43,11 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  const cycleProfile = () => {
+    const idx = profileOrder.indexOf(profile);
+    onChangeProfile(profileOrder[(idx + 1) % profileOrder.length]);
+  };
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
@@ -49,7 +57,6 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
       }`}
     >
       <div className="mx-auto flex max-w-[82rem] items-center justify-between gap-4 px-5 py-3.5">
-        {/* Brand */}
         <a
           href="#home"
           className="flex shrink-0 items-center gap-2.5 group"
@@ -68,7 +75,6 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
           </span>
         </a>
 
-        {/* Desktop Navigation */}
         <nav
           aria-label="Primary navigation"
           className="hidden xl:flex items-center gap-5 text-[0.72rem] font-medium tracking-[0.12em]"
@@ -84,13 +90,13 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
           ))}
         </nav>
 
-        {/* Right controls */}
         <div className="flex items-center gap-2.5">
+          {/* Sleek inline view-mode cycler (replaces blocking gate page) */}
           <button
             type="button"
-            onClick={onSwitchProfile}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-card/80 pl-1 pr-3 py-1 font-mono text-[0.65rem] tracking-[0.12em] text-ink transition-colors hover:border-accent/60 cursor-pointer whitespace-nowrap"
-            title="Switch viewing profile"
+            onClick={cycleProfile}
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-card/80 pl-1.5 pr-3 py-1 font-mono text-[0.65rem] tracking-[0.12em] text-ink transition-colors hover:border-accent/60 cursor-pointer whitespace-nowrap"
+            title="Click to cycle section priority: Recruiter → Engineer → Researcher"
           >
             <img
               src={me.portraitEditorial}
@@ -98,6 +104,7 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
               className="h-6 w-6 rounded-full object-cover object-[50%_20%]"
             />
             <span>{profile}</span>
+            <SlidersHorizontal size={11} className="text-accent" aria-hidden="true" />
           </button>
 
           <button
@@ -113,7 +120,6 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
         </div>
       </div>
 
-      {/* Compact Mobile / Tablet Drawer */}
       {menuOpen && (
         <nav
           id="mobile-drawer"
@@ -136,17 +142,10 @@ export default function Header({ profile, onSwitchProfile, onOpenResume }: Heade
             <button
               type="button"
               className="btn !py-2 !px-3.5 !text-xs flex-1"
-              onClick={() => {
-                setMenuOpen(false);
-                onSwitchProfile();
-              }}
+              onClick={cycleProfile}
             >
-              <img
-                src={me.portraitEditorial}
-                alt=""
-                className="h-5 w-5 rounded-full object-cover object-[50%_20%]"
-              />
-              Profile: {profile}
+              <SlidersHorizontal size={13} className="text-accent" />
+              View: {profile}
             </button>
             <button
               type="button"
